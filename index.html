@@ -44,6 +44,7 @@ progress{accent-color:#22d3ee}
 #home .sub button{background:#132546;color:#eaf6ff}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 @media(prefers-reduced-motion:reduce){.sub{animation:none}}
+#home .sub button:disabled{opacity:.6;cursor:default}
 </style>
 <main>
 <section id="home">
@@ -52,7 +53,22 @@ progress{accent-color:#22d3ee}
 <p id="prog"></p><progress id="bar" max="2" value="0"></progress></header>
 <input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
 <h2>Subject labs</h2>
-<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>1 experiment</small></span></summary><button id="openClip">Clipper circuits: how does a diode cut a wave?</button></details>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 1 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
+<button disabled>2. Clamper Circuits (soon)</button>
+<button disabled>3. IC 741: Inverting, Non-Inverting Amplifier and Voltage Follower (soon)</button>
+<button disabled>4. IC 741: Summer, Differentiator and Integrator (soon)</button>
+<button disabled>5. Monostable Multivibrator using IC 741 (soon)</button>
+<button disabled>6. Astable Multivibrator using IC 741 (soon)</button>
+<button disabled>7. Multi Tone Bell using IC 741 (soon)</button>
+<button disabled>8. Schmitt Trigger using IC 741 (soon)</button>
+<button disabled>9. RC Phase Shift Oscillator using IC 741 (soon)</button>
+<button disabled>10. Wien Bridge Oscillator using IC 741 (soon)</button>
+<button disabled>11. Astable Multivibrator using IC 555 (soon)</button>
+<button disabled>12. LED Sequencer using IC 555 (soon)</button>
+<button disabled>13. Double Sided Clipper (soon)</button>
+<button disabled>14. Summer, Differentiator, Integrator and Scale Changer (soon)</button>
+<button disabled>15. Simulate Monostable Multivibrator using IC 741 (soon)</button>
+<button disabled>16. Simulate Astable Multivibrator using IC 555 (soon)</button></details>
 <details class="sub" style="--c:#1d4ed8"><summary><i>🔭</i><span><b>Physics Lab</b><small>1 experiment</small></span></summary><button id="open">Pendulum: what changes the swing time?</button></details>
 <details class="sub" style="--c:#14b8a6"><summary><i>🔢</i><span><b>DLD Verilog Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
 <details class="sub" style="--c:#8b5cf6"><summary><i>📡</i><span><b>IoT Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
