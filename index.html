@@ -20,13 +20,43 @@ button{margin:8px 8px 0 0;cursor:pointer}
 textarea{width:100%;font:14px/1.5 ui-monospace,monospace}
 table{width:100%;border-collapse:collapse;text-align:right}
 td,th{border-bottom:1px solid var(--line);padding:4px}
+#home button{display:block;width:100%;margin:12px 0 0;padding:18px;text-align:left;border-left:6px solid var(--hot)}
+h2{margin-top:28px;border-bottom:1px solid var(--line)}
+details{margin:8px 0}
+#home header{background:#10284a;color:#fff;border-radius:22px;padding:20px}
+#home header h1{margin:0;font-size:30px}#home header p{margin:4px 0;color:#c6d5ef}
+progress{width:100%;accent-color:#fb923c}
+#find{font:inherit;width:100%;margin-top:14px;padding:14px 18px;border:1px solid var(--line);border-radius:30px;background:var(--card);color:var(--ink)}
+.sub{background:var(--card);border-radius:18px;margin:12px 0;padding:14px;box-shadow:0 3px 10px #0002}
+.sub summary{display:flex;gap:14px;align-items:center;list-style:none;cursor:pointer}
+.sub i{font-style:normal;font-size:28px;background:var(--c);border-radius:14px;width:56px;height:56px;display:grid;place-items:center}
+.sub small{display:block;opacity:.7}
+#home .sub button{border-left-color:var(--c)}
+#home{margin:-16px;padding:16px;min-height:100vh;color:#eaf6ff;--card:#0d1a33;--line:#24406e;--ink:#eaf6ff;color-scheme:dark;background:radial-gradient(circle at 80% 0,#3b1d7a 0,transparent 45%),radial-gradient(circle at 0 60%,#06465a 0,transparent 45%),#050b18}
+#home header{background:#0d1a33cc;border:1px solid #22d3ee66;box-shadow:0 0 30px #22d3ee33}
+#home header h1{font-size:36px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#scope{border:1px solid #1f5f6b;background:#02120f;border-radius:14px;margin:8px 0}
+progress{accent-color:#22d3ee}
+#find{border-color:#22d3ee66}
+.sub{border:1px solid var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);animation:rise .6s both}
+.sub:nth-of-type(2){animation-delay:.12s}.sub:nth-of-type(3){animation-delay:.24s}.sub:nth-of-type(4){animation-delay:.36s}
+.sub i{box-shadow:0 0 16px var(--c)}
+#home .sub button{background:#132546;color:#eaf6ff}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){.sub{animation:none}}
 </style>
 <main>
 <section id="home">
-<h1>My Virtual Lab</h1>
-<p>Choose an experiment.</p>
-<button id="open">Pendulum: what changes the swing time?</button>
-<button id="openClip">Clipper circuits: how does a diode cut a wave?</button>
+<header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
+<canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
+<p id="prog"></p><progress id="bar" max="2" value="0"></progress></header>
+<input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
+<h2>Subject labs</h2>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>1 experiment</small></span></summary><button id="openClip">Clipper circuits: how does a diode cut a wave?</button></details>
+<details class="sub" style="--c:#1d4ed8"><summary><i>🔭</i><span><b>Physics Lab</b><small>1 experiment</small></span></summary><button id="open">Pendulum: what changes the swing time?</button></details>
+<details class="sub" style="--c:#0f766e"><summary><i>🧪</i><span><b>Chemistry Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
+<details class="sub" style="--c:#7c3aed"><summary><i>💻</i><span><b>Programming Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
+<p id="none" hidden>No experiment found.</p>
 </section>
 <section id="lab" hidden>
 <button id="back">Back to experiments</button>
@@ -49,6 +79,11 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <section id="clip" hidden>
 <button id="back2">Back to experiments</button>
 <h1>Clipper Circuits Lab</h1>
+<h2>Aim</h2><p>To study diode clipping circuits and observe their input and output waveforms.</p>
+<h2>Apparatus</h2><p>Function generator, CRO, diodes (1N4007), resistor (10 kΩ), DC supply, breadboard, connecting wires.</p>
+<h2>Theory</h2><p>A clipper removes part of a wave above or below a chosen level without changing the rest. A diode conducts when forward biased by more than its drop VD. In a shunt clipper the output is then held at VB + VD. In a series clipper the diode passes only one half of the wave.</p>
+<h2>Procedure</h2><ol><li>Choose the circuit and study its diagram.</li><li>Set the input peak Vm, bias VB and diode type.</li><li>Observe the input and output waveforms.</li><li>Tap Record reading.</li><li>Repeat for all five circuits.</li></ol>
+<h2>Simulation</h2>
 <label>Circuit<br><select id="type">
 <option value="pos">Shunt positive clipper</option>
 <option value="neg">Shunt negative clipper</option>
@@ -58,10 +93,22 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <label>Input peak Vm: <b id="vmv"></b> V<input type="range" id="vm" min="1" max="10" step="0.5" value="8"></label>
 <label>Bias voltage VB (shunt only): <b id="vbv"></b> V<input type="range" id="vb" min="0" max="8" step="0.5" value="3"></label>
 <label>Diode<br><select id="vd"><option value="0.7">Silicon (0.7 V)</option><option value="0.3">Germanium (0.3 V)</option><option value="0">Ideal (0 V)</option></select></label>
+<svg id="cir" viewBox="0 0 340 190" width="100%" role="img" aria-label="Circuit diagram" fill="none" stroke="currentColor" stroke-width="2"></svg>
 <p id="how"></p>
 <canvas id="w" width="560" height="320" role="img" aria-label="Input and output waveforms"></canvas>
 <p>Grey: input. Orange: output.</p>
 <p>Output maximum: <b id="hi"></b> V, minimum: <b id="lo"></b> V</p>
+<button id="rd">Record reading</button><button id="rdc">Clear table</button>
+<table><thead><tr><th>Circuit<th>Vm<th>VB<th>Max V<th>Min V</tr></thead><tbody id="obs"></tbody></table>
+<h2>Result</h2><p>The output is cut at the level set by the diode and bias, while the rest follows the input.</p>
+<h2>Viva questions</h2>
+<details><summary>What is another name for a clipper?</summary>Limiter or slicer.</details>
+<details><summary>Clipper vs clamper?</summary>A clipper cuts part of the wave. A clamper shifts the whole wave up or down.</details>
+<details><summary>Why is a resistor used?</summary>It limits the current when the diode conducts.</details>
+<details><summary>Where are clippers used?</summary>Over-voltage protection, wave shaping and noise limiting.</details>
+<h2>Quiz</h2>
+<p>Silicon diode, VB = 3 V. At what level does a shunt positive clipper cut?</p>
+<button class="q">3 V</button><button class="q" data-ok>3.7 V</button><button class="q">2.3 V</button><p id="ans" role="status"></p>
 </section>
 </main>
 <script>
@@ -138,7 +185,48 @@ function clip(){
   $('hi').textContent=hi.toFixed(1);$('lo').textContent=lo.toFixed(1);
 }
 for(const id of ['type','vm','vb','vd'])$(id).oninput=clip;
+function circuit(t){
+  const path=d=>`<path d="${d}"/>`,text=(x,y,v)=>`<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-size="14">${v}</text>`;
+  const res=(x,y,v)=>v?`<rect x="${x-8}" y="${y}" width="16" height="40"/>`:`<rect x="${x}" y="${y-8}" width="40" height="16"/>`;
+  const branch=(x,up)=>path(`M${x} 40V60`)+path(up?`M${x-12} 84H${x+12}L${x} 62ZM${x-12} 61H${x+12}M${x} 84V112`:`M${x-12} 60H${x+12}L${x} 82ZM${x-12} 83H${x+12}M${x} 83V112`)+path(`M${x-(up?8:16)} 112H${x+(up?8:16)}M${x-(up?16:8)} 122H${x+(up?16:8)}M${x} 122V160`)+text(x+18,122,'VB');
+  let h=path('M30 160H310')+text(4,105,'Vin')+text(306,105,'Vo');
+  if(t[0]==='s')h+=path((t==='spos'?'M30 40H100M130 28V52L100 40ZM100 28V52M130 40H310':'M30 40H100M100 28V52L130 40ZM130 28V52M130 40H310')+'M230 40V80M230 120V160')+res(230,80,1)+text(245,106,'R');
+  else h+=path('M30 40H70M110 40H310')+res(70,40)+text(84,24,'R')+(t!=='neg'?branch(t==='two'?160:200,false):'')+(t!=='pos'?branch(t==='two'?240:200,true):'');
+  $('cir').innerHTML=h;
+}
+$('type').addEventListener('input',()=>circuit($('type').value));
+$('openClip').addEventListener('click',()=>circuit($('type').value));
+$('rd').onclick=()=>$('obs').insertAdjacentHTML('beforeend',`<tr><td>${$('type').selectedOptions[0].text}<td>${$('vm').value}<td>${$('type').value[0]==='s'?'-':$('vb').value}<td>${$('hi').textContent}<td>${$('lo').textContent}</tr>`);
+$('rdc').onclick=()=>$('obs').textContent='';
+for(const b of document.querySelectorAll('.q'))b.onclick=()=>$('ans').textContent='ok' in b.dataset?'Correct!':'Not quite. Add the diode drop to VB.';
 $('openClip').onclick=()=>{show('clip');clip()};
 reset();requestAnimationFrame(draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const h=new Date().getHours();$('hi2').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
+let done=[];try{done=JSON.parse(localStorage.getItem('done'))||[]}catch(e){}
+function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 2 experiments opened`}
+for(const id of ['open','openClip'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
+$('find').oninput=()=>{
+  const q=$('find').value.trim().toLowerCase();let found=0;
+  for(const d of document.querySelectorAll('.sub')){const hit=d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=hit&&q!=='';found+=hit}
+  $('none').hidden=found>0;
+};
+progress();
+const sc=$('scope').getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wave(t){
+  if(!$('home').hidden){
+    sc.clearRect(0,0,520,130);sc.lineWidth=1;sc.strokeStyle='#14403a';sc.beginPath();
+    for(let x=0;x<=520;x+=40){sc.moveTo(x,0);sc.lineTo(x,130)}
+    for(let y=5;y<=130;y+=30){sc.moveTo(0,y);sc.lineTo(520,y)}
+    sc.stroke();sc.lineWidth=3;sc.shadowBlur=12;
+    for(const [c,clip] of [['#22d3ee',99],['#f472b6',24]]){
+      sc.strokeStyle=sc.shadowColor=c;sc.beginPath();
+      for(let x=0;x<=520;x+=3)sc[x?'lineTo':'moveTo'](x,65-Math.max(-clip,Math.min(clip,48*Math.sin(x/38-(calm?0:t/300)))));
+      sc.stroke();
+    }
+    sc.shadowBlur=0;
+  }
+  if(!calm)requestAnimationFrame(wave);
+}
+wave(0);
 </script>
