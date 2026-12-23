@@ -45,16 +45,23 @@ progress{accent-color:#22d3ee}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
 @media(prefers-reduced-motion:reduce){.sub{animation:none}}
 #home .sub button:disabled{opacity:.6;cursor:default}
+#bb{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;align-items:center;text-align:center;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2;color:#111}
+#bb span,#tray button[aria-pressed=true]{font-weight:700}
+#bb button{margin:0;min-height:74px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
+.gnd{grid-column:1/4;border-top:4px solid #1d4ed8}
+#tray button[aria-pressed=true]{outline:3px solid var(--hot)}
+#tray button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
+#bb svg{filter:drop-shadow(2px 3px 2px #0006);max-width:100%}
 </style>
 <main>
 <section id="home">
 <header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
 <canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
-<p id="prog"></p><progress id="bar" max="2" value="0"></progress></header>
+<p id="prog"></p><progress id="bar" max="3" value="0"></progress></header>
 <input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
 <h2>Subject labs</h2>
-<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 1 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
-<button disabled>2. Clamper Circuits (soon)</button>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 2 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
+<button id="openCl">2. Clamper Circuits ▶</button>
 <button disabled>3. IC 741: Inverting, Non-Inverting Amplifier and Voltage Follower (soon)</button>
 <button disabled>4. IC 741: Summer, Differentiator and Integrator (soon)</button>
 <button disabled>5. Monostable Multivibrator using IC 741 (soon)</button>
@@ -126,6 +133,33 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <p>Silicon diode, VB = 3 V. At what level does a shunt positive clipper cut?</p>
 <button class="q">3 V</button><button class="q" data-ok>3.7 V</button><button class="q">2.3 V</button><p id="ans" role="status"></p>
 </section>
+<section id="cl" hidden>
+<button id="back3">Back to experiments</button>
+<h1>Clamper Circuits Lab</h1>
+<h2>Aim</h2><p>To build clamper circuits on a breadboard and observe the DC shift of the output.</p>
+<h2>Apparatus</h2><p>Function generator, CRO, breadboard, capacitor (1 µF), diode 1N4007, resistor (100 kΩ), DC supply, wires.</p>
+<h2>Theory</h2><p>A clamper shifts the whole wave up or down without changing its shape. The capacitor charges through the diode and then holds that voltage. RC must be much larger than the signal period.</p>
+<h2>Breadboard</h2><p>Tap a component, then tap a place on the board. Function generator is on the left, CRO on the right.</p>
+<div id="tray"></div>
+<div id="bb">
+<span>FG ➜</span><button data-s="c">① Series place</button><span>➜ CRO</span>
+<button data-s="d">② Across output: top</button><i></i><button data-s="r">③ Across output: side</button>
+<button data-s="b">④ Below ②, to ground</button><i></i><span></span>
+<span class="gnd">━━━ Ground rail ━━━</span></div>
+<p id="msg2" role="status"></p>
+<label>Input peak: <b id="amv">8</b> V<input type="range" id="am" min="1" max="10" step="0.5" value="8"></label>
+<label>DC supply: <b id="dcv">3</b> V<input type="range" id="dc" min="1" max="6" step="0.5" value="3"></label>
+<label>Input wave<br><select id="shape"><option value="sine">Sine</option><option value="square">Square</option><option value="tri">Triangle</option></select></label>
+<canvas id="w2" width="560" height="340" role="img" aria-label="Clamper input and output"></canvas>
+<p>Grey: input. Orange: output.</p>
+<button id="rd2">Record reading</button>
+<table><thead><tr><th>Circuit<th>Max V<th>Min V</tr></thead><tbody id="obs2"></tbody></table>
+<h2>Procedure</h2><ol><li>Capacitor in ①.</li><li>Diode in ②. Tap it again with Diode selected to reverse it.</li><li>Resistor in ③.</li><li>Wire or DC supply in ④.</li><li>Observe and record the output.</li></ol>
+<h2>Viva questions</h2>
+<details><summary>Other name of a clamper?</summary>DC restorer.</details>
+<details><summary>Which component stores the shift?</summary>The capacitor.</details>
+<details><summary>Does the peak-to-peak value change?</summary>No, ideally it stays the same.</details>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -173,7 +207,7 @@ function draw(t){
   x.beginPath();x.arc(px,py,16,0,7);x.fill();
   requestAnimationFrame(draw);
 }
-const show=id=>{for(const s of ['home','lab','clip'])$(s).hidden=s!==id;scrollTo(0,0)};
+const show=id=>{for(const s of ['home','lab','clip','cl'])$(s).hidden=s!==id;scrollTo(0,0)};
 $('open').onclick=()=>{reset();show('lab')};
 $('back').onclick=$('back2').onclick=()=>show('home');
 function clip(){
@@ -220,8 +254,8 @@ reset();requestAnimationFrame(draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const h=new Date().getHours();$('hi2').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
 let done=[];try{done=JSON.parse(localStorage.getItem('done'))||[]}catch(e){}
-function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 2 experiments opened`}
-for(const id of ['open','openClip'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
+function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 3 experiments opened`}
+for(const id of ['open','openClip','openCl'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
 $('find').oninput=()=>{
   const q=$('find').value.trim().toLowerCase();let found=0;
   for(const d of document.querySelectorAll('.sub')){const hit=d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=hit&&q!=='';found+=hit}
@@ -245,4 +279,59 @@ function wave(t){
   if(!calm)requestAnimationFrame(wave);
 }
 wave(0);
+const parts={C:'🔋 Capacitor',D:'▶| Diode',R:'〰 Resistor',W:'➖ Wire','3':'DC + supply','-3':'DC − supply',X:'❌ Remove'};
+let pick='C',put={},up=false,last2=null;
+const slots=document.querySelectorAll('#bb button');
+for(const k of ['C','D','R','W','3','-3','X']){
+  const b=document.createElement('button');b.textContent=parts[k];b.setAttribute('aria-pressed',k===pick);
+  b.onclick=()=>{pick=k;for(const o of $('tray').children)o.setAttribute('aria-pressed',o===b)};$('tray').append(b);
+}
+for(const el of slots){el.dataset.t=el.textContent;el.onclick=()=>{
+  const k=el.dataset.s;
+  if(pick==='X')delete put[k];else{if(pick==='D'&&put[k]==='D')up=!up;put[k]=pick}
+  clamp();
+}}
+function art(k){
+  const leg='<path d="M4 25H96" stroke="#9aa0a6" stroke-width="3"/>';
+  const box=(x,w,c,h=28,r=6)=>`<rect x="${x}" y="${25-h/2}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const txt=(t,c)=>`<text x="50" y="30" text-anchor="middle" font-size="14" fill="${c}">${t}</text>`;
+  const body={
+    C:leg+box(27,46,'#1e40af',38,9)+box(31,7,'#cbd5e1',38,0)+txt('1µF','#fff'),
+    D:leg+box(28,44,'#18181b',22,4)+box(60,7,'#d4d4d8',22,0),
+    R:leg+box(24,52,'#e7c99a',22,11)+['#7c4a1e','#111','#facc15'].map((c,i)=>box(33+i*9,5,c,22,0)).join('')+box(65,4,'#c9a227',22,0),
+    W:'<path d="M4 25C30 0 70 50 96 25" fill="none" stroke="#16a34a" stroke-width="6"/>',
+    '3':leg+box(20,60,'#b91c1c',32)+txt(`+ ${$('dc').value}V −`,'#fff'),
+    '-3':leg+box(20,60,'#374151',32)+txt(`− ${$('dc').value}V +`,'#fff')
+  }[k];
+  return body?`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${body}</svg>`:'';
+}
+for(const [i,k] of ['C','D','R','W','3','-3','X'].entries())$('tray').children[i].innerHTML=art(k)+'<br>'+parts[k].replace(/^\S+ /,'');
+function clamp(){
+  for(const el of slots){const v=put[el.dataset.s];if(!v)el.textContent=el.dataset.t;
+    else{
+      el.innerHTML=art(v)+'<br>'+(v==='D'?(up?'Band (cathode) on top':'Band (cathode) below'):v==='C'?'1 µF':v==='R'?'100 kΩ':v==='W'?'Wire':parts[v]);
+      const pic=el.querySelector('svg');
+      if(el.dataset.s!=='c')pic.style.transform=`rotate(${v==='D'&&up?-90:90}deg)`,pic.style.margin='22px 0';
+    }}
+  const E=+$('dc').value,bias=put.b==='3'?E:put.b==='-3'?-E:0;$('amv').textContent=$('am').value;$('dcv').textContent=E;
+  let m='';
+  if(put.c!=='C')m='Put the capacitor in ① (series).';
+  else if(put.d!=='D')m='Put the diode in ② (across the output).';
+  else if(put.r!=='R')m='Put the resistor in ③.';
+  else if(!['W','3','-3'].includes(put.b))m='Close the diode branch: wire or DC supply in ④.';
+  const A=+$('am').value,D=0.7,shift=m?0:up?Math.max(0,A+bias-D):-Math.max(0,A-bias-D);
+  last2=m?null:{name:(up?'Positive':'Negative')+' clamper'+(bias?`, bias ${bias} V`:''),hi:(A+shift).toFixed(1),lo:(shift-A).toFixed(1)};
+  $('msg2').textContent=m||`✅ ${last2.name}: the wave shifted ${up?'up':'down'}. Max ${last2.hi} V, min ${last2.lo} V.`;
+  const c=$('w2').getContext('2d'),sh=$('shape').value,wv=a=>sh==='square'?Math.sign(Math.sin(a))||1:sh==='tri'?2/Math.PI*Math.asin(Math.sin(a)):Math.sin(a);c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let v=-16;v<=16;v+=8){c.fillText(v+' V',2,175-v*9);c.lineWidth=v?0.5:2;c.beginPath();c.moveTo(42,170-v*9);c.lineTo(560,170-v*9);c.stroke()}
+  for(const out of m?[false]:[false,true]){
+    c.strokeStyle=out?'#ea580c':'#8899bb';c.lineWidth=out?4:2;c.beginPath();
+    for(let x=0;x<=500;x++)c[x?'lineTo':'moveTo'](50+x,170-(A*wv(x/500*4*Math.PI)+(out?shift:0))*9);
+    c.stroke();
+  }
+}
+$('openCl').addEventListener('click',()=>{show('cl');clamp()});
+for(const id of ['am','dc','shape'])$(id).oninput=clamp;
+$('back3').onclick=()=>show('home');
+$('rd2').onclick=()=>{if(last2)$('obs2').insertAdjacentHTML('beforeend',`<tr><td>${last2.name}<td>${last2.hi}<td>${last2.lo}</tr>`)};
 </script>
