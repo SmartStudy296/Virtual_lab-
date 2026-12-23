@@ -52,17 +52,21 @@ progress{accent-color:#22d3ee}
 #tray button[aria-pressed=true]{outline:3px solid var(--hot)}
 #tray button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
 #bb svg{filter:drop-shadow(2px 3px 2px #0006);max-width:100%}
+#bb3{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2}
+#bb3 button{margin:0;min-height:90px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
+#tray3 button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
+#tray3 button[aria-pressed=true]{outline:3px solid var(--hot)}
 </style>
 <main>
 <section id="home">
 <header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
 <canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
-<p id="prog"></p><progress id="bar" max="3" value="0"></progress></header>
+<p id="prog"></p><progress id="bar" max="4" value="0"></progress></header>
 <input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
 <h2>Subject labs</h2>
-<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 2 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 3 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
 <button id="openCl">2. Clamper Circuits ▶</button>
-<button disabled>3. IC 741: Inverting, Non-Inverting Amplifier and Voltage Follower (soon)</button>
+<button id="openOp">3. IC 741: Inverting, Non-Inverting, Voltage Follower ▶</button>
 <button disabled>4. IC 741: Summer, Differentiator and Integrator (soon)</button>
 <button disabled>5. Monostable Multivibrator using IC 741 (soon)</button>
 <button disabled>6. Astable Multivibrator using IC 741 (soon)</button>
@@ -160,6 +164,26 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <details><summary>Which component stores the shift?</summary>The capacitor.</details>
 <details><summary>Does the peak-to-peak value change?</summary>No, ideally it stays the same.</details>
 </section>
+<section id="op" hidden>
+<button id="back4">Back to experiments</button>
+<h1>IC 741 Op-Amp Lab</h1>
+<h2>Aim</h2><p>To use IC 741 as an inverting amplifier, non-inverting amplifier and voltage follower.</p>
+<h2>Apparatus</h2><p>IC 741, resistors, ±12 V supply, function generator, CRO, breadboard, wires.</p>
+<h2>Theory</h2><p>Inverting gain = −Rf/R1. Non-inverting gain = 1 + Rf/R1. Follower gain = 1. The output cannot go beyond about ±11 V with a ±12 V supply.</p>
+<h2>Breadboard</h2>
+<label>Circuit<br><select id="mode"><option value="inv">Inverting amplifier</option><option value="non">Non-inverting amplifier</option><option value="fol">Voltage follower</option></select></label>
+<p id="pins"></p><p>Tap a component, then tap its place.</p>
+<div id="tray3"></div><div id="bb3"></div><p id="msg3" role="status"></p>
+<label>Input peak: <b id="viv">1</b> V<input type="range" id="vi" min="0.5" max="5" step="0.5" value="1"></label><label>R1: <b id="r1v">1</b> kΩ<input type="range" id="r1" min="1" max="10" step="1" value="1"></label><label>Rf: <b id="rfv">10</b> kΩ<input type="range" id="rf" min="1" max="100" step="1" value="10"></label>
+<canvas id="w3" width="560" height="340" role="img" aria-label="Op-amp input and output"></canvas>
+<p>Grey: input. Orange: output.</p>
+<button id="rd3">Record reading</button>
+<table><thead><tr><th>Circuit<th>Vi<th>Vo<th>Gain</tr></thead><tbody id="obs3"></tbody></table>
+<h2>Viva questions</h2>
+<details><summary>Which pin is the output?</summary>Pin 6.</details>
+<details><summary>What is virtual ground?</summary>With negative feedback, pin 2 stays at almost the same voltage as pin 3 (ground).</details>
+<details><summary>Use of a voltage follower?</summary>As a buffer: high input and low output resistance.</details>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -207,7 +231,7 @@ function draw(t){
   x.beginPath();x.arc(px,py,16,0,7);x.fill();
   requestAnimationFrame(draw);
 }
-const show=id=>{for(const s of ['home','lab','clip','cl'])$(s).hidden=s!==id;scrollTo(0,0)};
+const show=id=>{for(const s of ['home','lab','clip','cl','op'])$(s).hidden=s!==id;scrollTo(0,0)};
 $('open').onclick=()=>{reset();show('lab')};
 $('back').onclick=$('back2').onclick=()=>show('home');
 function clip(){
@@ -254,8 +278,8 @@ reset();requestAnimationFrame(draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const h=new Date().getHours();$('hi2').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
 let done=[];try{done=JSON.parse(localStorage.getItem('done'))||[]}catch(e){}
-function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 3 experiments opened`}
-for(const id of ['open','openClip','openCl'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
+function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 4 experiments opened`}
+for(const id of ['open','openClip','openCl','openOp'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
 $('find').oninput=()=>{
   const q=$('find').value.trim().toLowerCase();let found=0;
   for(const d of document.querySelectorAll('.sub')){const hit=d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=hit&&q!=='';found+=hit}
@@ -334,4 +358,52 @@ $('openCl').addEventListener('click',()=>{show('cl');clamp()});
 for(const id of ['am','dc','shape'])$(id).oninput=clamp;
 $('back3').onclick=()=>show('home');
 $('rd2').onclick=()=>{if(last2)$('obs2').insertAdjacentHTML('beforeend',`<tr><td>${last2.name}<td>${last2.hi}<td>${last2.lo}</tr>`)};
+const P3={I:'IC 741',A:'R1',F:'Rf',W:'Wire',S:'±12 V',X:'Remove'},spots={I:'① IC',A:'② R1 (input side)',F:'③ Feedback (6 → 2)',S:'④ Power (7, 4)'};
+let pk='I',on={},res=null;
+function pic(k){
+  const wrap=b=>`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${b}</svg>`;
+  if(k==='I')return wrap([18,36,54,72].map(x=>`<path d="M${x+5} 2V48" stroke="#9aa0a6" stroke-width="5"/>`).join('')+'<rect x="12" y="10" width="76" height="30" rx="3" fill="#18181b"/><circle cx="12" cy="25" r="5" fill="#555"/><text x="52" y="30" text-anchor="middle" font-size="14" fill="#fff">LM741</text>');
+  if(k==='W')return art('W');
+  if(k==='S')return wrap('<rect x="14" y="8" width="72" height="34" rx="5" fill="#b91c1c"/><text x="50" y="31" text-anchor="middle" font-size="15" fill="#fff">+12 −12</text>');
+  if(k==='A'||k==='F'){
+    const ohm=$(k==='A'?'r1':'rf').value*1000,str=String(ohm),col=['#111','#7c4a1e','#dc2626','#f97316','#facc15','#16a34a','#2563eb','#7c3aed','#6b7280','#fff'];
+    return wrap('<path d="M4 25H96" stroke="#9aa0a6" stroke-width="3"/><rect x="24" y="14" width="52" height="22" rx="11" fill="#e7c99a"/>'+[+str[0],+str[1],str.length-2].map((n,i)=>`<rect x="${33+i*9}" y="14" width="5" height="22" fill="${col[n]}"/>`).join('')+'<rect x="65" y="14" width="4" height="22" fill="#c9a227"/>');
+  }
+  return '';
+}
+for(const k in P3){
+  const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',k===pk);
+  b.onclick=()=>{pk=k;for(const o of $('tray3').children)o.setAttribute('aria-pressed',o===b)};$('tray3').append(b);
+}
+for(const k in spots){
+  const b=document.createElement('button');b.dataset.s=k;
+  b.onclick=()=>{if(pk==='X')delete on[k];else on[k]=pk;amp()};$('bb3').append(b);
+}
+function amp(){
+  for(const b of $('tray3').children)b.innerHTML=pic(b.dataset.k)+'<br>'+P3[b.dataset.k];
+  for(const b of $('bb3').children){const v=on[b.dataset.s];b.innerHTML=(v?pic(v)+'<br>':'')+(v?P3[v]:spots[b.dataset.s])}
+  const m=$('mode').value,V=+$('vi').value,a=+$('r1').value,f=+$('rf').value;
+  for(const k of ['vi','r1','rf'])$(k+'v').textContent=$(k).value;
+  $('pins').textContent={inv:'Vin → R1 → pin 2. Rf from pin 6 to pin 2. Pin 3 to ground.',non:'Vin → pin 3. R1 from pin 2 to ground. Rf from pin 6 to pin 2.',fol:'Vin → pin 3. Wire from pin 6 to pin 2. No resistors needed.'}[m];
+  let msg='';
+  if(on.I!=='I')msg='Put IC 741 in ①.';
+  else if(on.S!=='S')msg='Give power: ±12 V in ④.';
+  else if(m==='fol'){if(on.F!=='W'||on.A)msg='Follower: wire in ③ and keep ② empty.'}
+  else if(on.A!=='A')msg='Put R1 in ②.';
+  else if(on.F!=='F')msg='Put Rf in ③.';
+  const G=m==='inv'?-f/a:m==='non'?1+f/a:1,clip=v=>Math.max(-11,Math.min(11,v)),Vo=Math.min(11,Math.abs(G)*V);
+  res=msg?null:{name:$('mode').selectedOptions[0].text,V,Vo:Vo.toFixed(1),G:+G.toFixed(2)};
+  $('msg3').textContent=msg||`✅ Gain ${res.G}, output peak ${res.Vo} V${Math.abs(G)*V>11?' (saturated: wave is cut)':''}.`;
+  const c=$('w3').getContext('2d');c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let v=-12;v<=12;v+=6){c.fillText(v+' V',2,175-v*13);c.lineWidth=v?0.5:2;c.beginPath();c.moveTo(42,170-v*13);c.lineTo(560,170-v*13);c.stroke()}
+  for(const out of msg?[false]:[false,true]){
+    c.strokeStyle=out?'#ea580c':'#8899bb';c.lineWidth=out?4:2;c.beginPath();
+    for(let x=0;x<=500;x++){const y=V*Math.sin(x/500*4*Math.PI);c[x?'lineTo':'moveTo'](50+x,170-(out?clip(G*y):y)*13)}
+    c.stroke();
+  }
+}
+for(const id of ['mode','vi','r1','rf'])$(id).oninput=amp;
+$('openOp').addEventListener('click',()=>{show('op');amp()});
+$('back4').onclick=()=>show('home');
+$('rd3').onclick=()=>{if(res)$('obs3').insertAdjacentHTML('beforeend',`<tr><td>${res.name}<td>${res.V}<td>${res.Vo}<td>${res.G}</tr>`)};
 </script>
