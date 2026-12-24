@@ -233,7 +233,7 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <section id="gx" hidden><button id="back7">Back to experiments</button><h1 id="gt"></h1>
 <h2>Aim</h2><p id="ga"></p><h2>Theory</h2><p id="gth"></p>
 <h2>Circuit diagram</h2><svg id="gd" viewBox="0 0 340 220" width="100%" role="img" aria-label="Circuit diagram" fill="none" stroke="currentColor" stroke-width="2"></svg>
-<div id="gbw"><h2>Procedure</h2><ol><li>Study the circuit diagram.</li><li>Tap a component, then tap its place on the board.</li><li>Place the IC and the supply, then the other parts.</li><li>Move the sliders, observe the waveform and note the values.</li></ol>
+<div id="gbw"><h2>Procedure</h2><ol><li>Study the circuit diagram.</li><li>Tap a component, then tap its place on the board.</li><li>Place every part shown on the board, including any IC and supply.</li><li>Move the sliders, observe the waveform and note the values.</li></ol>
 <h2>Breadboard</h2><div id="gtray"></div><div id="gbb"></div></div>
 <h2>Simulation</h2><div id="gs"></div><p id="gm" role="status"></p><div id="led" style="font-size:26px"></div>
 <canvas id="gw" width="560" height="340" role="img" aria-label="Waveforms"></canvas><p>Orange: output. Blue: input or capacitor.</p>
@@ -579,6 +579,12 @@ const chip=(t,c)=>`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden=
 Object.assign(P4,{T:'IC 555',P:'+5 V',Q:'CD4017',L:'8 LEDs'});
 const EX={T:chip('NE555','#18181b'),Q:chip('CD4017','#18181b'),P:chip('+5 V','#b91c1c'),L:`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${[15,38,61,84].map(x=>`<path d="M${x-3} 30v18M${x+3} 30v18" stroke="#9aa0a6" stroke-width="2"/><path d="M${x-8} 32V18a8 8 0 0 1 16 0v14z" fill="#dc2626"/>`).join('')}</svg>`};
 const T5=['T','IC 555'],P5V=['P','+5 V supply'],ast=[T5,rs('Ra (Vcc → 7)'),rs('Rb (7 → 6)'),cs('C (2 → ground)'),P5V];
+Object.assign(P4,{D:'Diode',B:'DC source'});
+Object.assign(EX,{D:art('D'),B:chip('DC','#374151')});
+const d=t=>['D',t],dc=t=>['B',t];
+Object.assign(BB,{13:[rs('R (series)'),d('D1 (top side)'),dc('V1 below D1'),d('D2 (reversed)'),dc('V2 below D2')],
+14:[IC,rs('R1 (Vin → 2)'),rs('Rf (6 → 2)'),PS],
+15:[IC,rs('R (6 → 2)'),cs('C (2 → ground)'),d('Diode across C'),...div,PS]});
 Object.assign(BB,{11:ast,16:ast,12:[T5,rs('Ra (Vcc → 7)'),rs('Rb (7 → 6)'),cs('C (2 → ground)'),['Q','CD4017 (pin 3 → 14)'],['L','LEDs with resistor'],P5V]});
 for(const k in P4){
   const b=document.createElement('button');b.setAttribute('aria-pressed',k===gk);b.innerHTML=(EX[k]||pic4(k))+'<br>'+P4[k];
