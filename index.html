@@ -63,11 +63,29 @@ progress{accent-color:#22d3ee}
 </style>
 <main>
 <section id="home">
-<header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
-<canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
-<p id="prog"></p><progress id="bar" max="17" value="0"></progress></header>
-<input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
-<h2>Subject labs</h2>
+<style>
+#home .top{text-align:center;padding:8px 0}#home .top h1{margin:0;font-size:34px;color:#fff}#home .top h1 span{color:#ffd60a}#home .top p{margin:4px;color:#dbe7ff}
+#home .me{display:flex;gap:14px;align-items:center;margin:12px 0;padding:14px;border:1px solid #4f7cff88;border-radius:22px;background:#101a5ccc}
+#home .me img{width:76px;height:76px;border-radius:50%;border:3px solid #22d3ee}#home .me b{display:block;font-size:24px;color:#ffd60a}
+#home .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#home .g button{margin:0;padding:14px;border:0;border-radius:18px;background:var(--b);color:#0b1240;text-align:left;font-size:30px}
+#home .g b,#home .g small{display:block}#home .g b{font-size:16px;margin-top:6px}#home .g small{font-size:12px}
+#home .box{margin:10px 0;padding:14px;border:1px solid #4f7cff66;border-radius:18px;background:#0d1650}
+#home .box input,#home .box button{display:inline-block;width:auto;margin:4px;padding:10px}#home .box input{width:100px}
+#home .box .opt{display:block;width:100%;margin:6px 0}#home progress{width:100%}
+#home nav{position:sticky;bottom:0;display:flex;background:#0b1246;border-radius:18px 18px 0 0;z-index:5}
+#home nav button{flex:1;margin:0;padding:10px 0;border:0;background:none;color:#fff;text-align:center}
+</style>
+<div id="dash"><div class="top"><h1>🎓 Smart <span>Study</span></h1><p>Virtual Lab: learn, practice, experiment</p></div>
+<div class="me" id="prof"><img src="icon-192.png" alt=""><div><span id="hi2"></span><b id="uname">Student</b><small>Polytechnic | ECE</small></div></div>
+<div class="g"><button data-go="labs" style="--b:#bfe3ff">🔬<b>Virtual experiments</b><small>Run online labs</small></button><button data-go="soon" style="--b:#e6ccff">📚<b>Study notes</b><small>Coming soon</small></button><button data-go="calc" style="--b:#c9f7c5">🧮<b>Quick calculator</b><small>Ohm's law</small></button><button data-go="soon" style="--b:#ffe3b0">📝<b>Previous papers</b><small>Coming soon</small></button><button data-go="soon" style="--b:#e6ccff">🎬<b>Video lectures</b><small>Coming soon</small></button><button data-go="quiz" style="--b:#b6f5e3">✅<b>MCQ quiz</b><small>Test your skills</small></button></div>
+<div class="box" id="calc" hidden>Enter current and resistance<br><input id="ci" type="number" inputmode="decimal" placeholder="I (mA)" aria-label="Current in mA"><input id="cr" type="number" inputmode="decimal" placeholder="R (kΩ)" aria-label="Resistance in kilo-ohms"><p id="cv">V = ? volts</p></div>
+<div class="box" id="quiz" hidden></div>
+<p id="soon" class="box" hidden>This section is coming soon.</p>
+<div class="box" id="pg"><b>🚀 Your goal: score high in exams!</b><p id="prog"></p><progress id="bar" max="17" value="0"></progress><canvas id="scope" width="520" height="130" hidden></canvas></div>
+<div class="box" id="set" hidden>Your name <input id="nm" maxlength="20" aria-label="Your name"><button id="save">Save</button></div>
+</div><div id="xl" hidden><button id="xback">← Home</button><input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
+<h2 id="subs">Subject labs</h2>
 <details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · all ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
 <button id="openCl">2. Clamper Circuits ▶</button>
 <button id="openOp">3. IC 741: Inverting, Non-Inverting, Voltage Follower ▶</button>
@@ -88,6 +106,8 @@ progress{accent-color:#22d3ee}
 <details class="sub" style="--c:#14b8a6"><summary><i>🔢</i><span><b>DLD Verilog Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
 <details class="sub" style="--c:#8b5cf6"><summary><i>📡</i><span><b>IoT Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
 <p id="none" hidden>No experiment found.</p>
+</div>
+<nav><button data-nav="prof">🏠<br>Home</button><button data-nav="subs">📖<br>Courses</button><button data-nav="pg">📊<br>Progress</button><button data-nav="set">👤<br>Profile</button></nav>
 </section>
 <section id="lab" hidden>
 <button id="back">Back to experiments</button>
@@ -611,4 +631,18 @@ for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>{
   show('gx');gx();
 };
 $('gs').oninput=gx;$('back7').onclick=()=>{clearInterval(timer);show('home')};
+</script>
+<script>
+(()=>{const q=i=>document.getElementById(i),go=i=>q(i).scrollIntoView({behavior:'smooth'}),view=x=>{q('dash').hidden=x;q('xl').hidden=!x;scrollTo(0,0)};q('xback').onclick=()=>view(false);
+let n='';try{n=localStorage.getItem('uname')||''}catch(e){}
+const name=v=>{q('uname').textContent=v||'Student';q('nm').value=v};name(n);
+q('save').onclick=()=>{const v=q('nm').value.trim();name(v);try{localStorage.setItem('uname',v)}catch(e){}q('set').hidden=true;go('prof')};
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='subs')return view(true);view(false);if(k==='set')q('set').hidden=false;go(k)});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;for(const i of ['calc','quiz','soon'])q(i).hidden=i!==k;if(k==='labs')return view(true);if(k==='quiz')ask(0,0);go(k)});
+q('ci').oninput=q('cr').oninput=()=>{const i=q('ci').value,r=q('cr').value;q('cv').textContent='V = '+(i&&r?+(i*r).toFixed(3):'?')+' volts'};
+const Q=[["Silicon diode forward voltage drop is about","0.7 V","0.3 V","5 V"],["Gain of a voltage follower is","1","0","100"],["An astable multivibrator has how many stable states?","None","One","Two"],["A clipper circuit is used to","Remove part of a waveform","Amplify a signal","Store charge"],["Ideal op-amp input impedance is","Infinite","Zero","1 ohm"]];
+function ask(k,sc){const box=q('quiz');if(k===Q.length){box.textContent=`Score: ${sc} of ${Q.length}. Tap MCQ quiz to try again.`;return}
+const [t,...o]=Q[k];box.textContent=`${k+1}. ${t}`;
+[...o].sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='opt';b.textContent=x;b.onclick=()=>ask(k+1,sc+(x===o[0]));box.append(b)})}
+})();
 </script>
