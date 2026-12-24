@@ -233,7 +233,7 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <section id="gx" hidden><button id="back7">Back to experiments</button><h1 id="gt"></h1>
 <h2>Aim</h2><p id="ga"></p><h2>Theory</h2><p id="gth"></p>
 <h2>Circuit diagram</h2><svg id="gd" viewBox="0 0 340 220" width="100%" role="img" aria-label="Circuit diagram" fill="none" stroke="currentColor" stroke-width="2"></svg>
-<div id="gbw"><h2>Procedure</h2><ol><li>Study the circuit diagram.</li><li>Tap a component, then tap its place on the board.</li><li>Place IC 741 and ±12 V, then the other parts.</li><li>Move the sliders, observe the waveform and note the values.</li></ol>
+<div id="gbw"><h2>Procedure</h2><ol><li>Study the circuit diagram.</li><li>Tap a component, then tap its place on the board.</li><li>Place the IC and the supply, then the other parts.</li><li>Move the sliders, observe the waveform and note the values.</li></ol>
 <h2>Breadboard</h2><div id="gtray"></div><div id="gbb"></div></div>
 <h2>Simulation</h2><div id="gs"></div><p id="gm" role="status"></p><div id="led" style="font-size:26px"></div>
 <canvas id="gw" width="560" height="340" role="img" aria-label="Waveforms"></canvas><p>Orange: output. Blue: input or capacitor.</p>
@@ -575,15 +575,20 @@ const BB={6:[IC,rs('R (6 → 2)'),cs('C (2 → ground)'),...div,PS],
 9:[IC,rs('R1 (input)'),rs('Rf (feedback)'),cs('3 capacitors'),rs('3 resistors'),PS],
 10:[IC,rs('R1 (2 → ground)'),rs('Rf (6 → 2)'),rs('Series R'),cs('Series C'),rs('Parallel R'),cs('Parallel C'),PS]};
 let cur,timer,au,gp=[],gk='I';
+const chip=(t,c)=>`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${[18,36,54,72].map(x=>`<path d="M${x+5} 2V48" stroke="#9aa0a6" stroke-width="5"/>`).join('')}<rect x="12" y="10" width="76" height="30" rx="3" fill="${c}"/><text x="52" y="30" text-anchor="middle" font-size="14" fill="#fff">${t}</text></svg>`;
+Object.assign(P4,{T:'IC 555',P:'+5 V',Q:'CD4017',L:'8 LEDs'});
+const EX={T:chip('NE555','#18181b'),Q:chip('CD4017','#18181b'),P:chip('+5 V','#b91c1c'),L:`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${[15,38,61,84].map(x=>`<path d="M${x-3} 30v18M${x+3} 30v18" stroke="#9aa0a6" stroke-width="2"/><path d="M${x-8} 32V18a8 8 0 0 1 16 0v14z" fill="#dc2626"/>`).join('')}</svg>`};
+const T5=['T','IC 555'],P5V=['P','+5 V supply'],ast=[T5,rs('Ra (Vcc → 7)'),rs('Rb (7 → 6)'),cs('C (2 → ground)'),P5V];
+Object.assign(BB,{11:ast,16:ast,12:[T5,rs('Ra (Vcc → 7)'),rs('Rb (7 → 6)'),cs('C (2 → ground)'),['Q','CD4017 (pin 3 → 14)'],['L','LEDs with resistor'],P5V]});
 for(const k in P4){
-  const b=document.createElement('button');b.setAttribute('aria-pressed',k===gk);b.innerHTML=pic4(k)+'<br>'+P4[k];
+  const b=document.createElement('button');b.setAttribute('aria-pressed',k===gk);b.innerHTML=(EX[k]||pic4(k))+'<br>'+P4[k];
   b.onclick=()=>{gk=k;for(const o of $('gtray').children)o.setAttribute('aria-pressed',o===b)};$('gtray').append(b);
 }
 function gx(){
   const e=X[cur],v={};for(const [k] of e[3]){v[k]=+$('g'+k).value;$('g'+k+'v').textContent=v[k]}
   const r=e[4](v),c=$('gw').getContext('2d'),sp=BB[cur]||[],miss=sp.findIndex((q,n)=>gp[n]!==q[0]);
-  [...$('gbb').children].forEach((b,n)=>b.innerHTML=gp[n]?pic4(gp[n])+'<br>'+P4[gp[n]]:sp[n][1]);
-  if(miss>=0){r.i=r.o=r.f=null}
+  [...$('gbb').children].forEach((b,n)=>b.innerHTML=gp[n]?(EX[gp[n]]||pic4(gp[n]))+'<br>'+P4[gp[n]]:sp[n][1]);
+  if(miss>=0){r.i=r.o=r.f=null;r.led=0}
   $('gm').textContent=miss>=0?`Put ${P4[sp[miss][0]]} in "${sp[miss][1]}".`:r.m+` · time window ${r.w.toFixed(1)} ms`;
   c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
   for(let y=-12;y<=12;y+=6){c.fillText(y+' V',2,175-y*13);c.lineWidth=y?.5:2;c.beginPath();c.moveTo(42,170-y*13);c.lineTo(560,170-y*13);c.stroke()}
