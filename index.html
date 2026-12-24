@@ -52,22 +52,22 @@ progress{accent-color:#22d3ee}
 #tray button[aria-pressed=true]{outline:3px solid var(--hot)}
 #tray button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
 #bb svg{filter:drop-shadow(2px 3px 2px #0006);max-width:100%}
-#bb3{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2}
-#bb3 button{margin:0;min-height:90px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
-#tray3 button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
-#tray3 button[aria-pressed=true]{outline:3px solid var(--hot)}
+#bb3,#bb4{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2}
+#bb3 button,#bb4 button{margin:0;min-height:90px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
+#tray3 button,#tray4 button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
+#tray3 button[aria-pressed=true],#tray4 button[aria-pressed=true]{outline:3px solid var(--hot)}
 </style>
 <main>
 <section id="home">
 <header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
 <canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
-<p id="prog"></p><progress id="bar" max="4" value="0"></progress></header>
+<p id="prog"></p><progress id="bar" max="5" value="0"></progress></header>
 <input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
 <h2>Subject labs</h2>
-<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 3 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 4 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
 <button id="openCl">2. Clamper Circuits ▶</button>
 <button id="openOp">3. IC 741: Inverting, Non-Inverting, Voltage Follower ▶</button>
-<button disabled>4. IC 741: Summer, Differentiator and Integrator (soon)</button>
+<button id="openS">4. IC 741: Summer, Differentiator, Integrator ▶</button>
 <button disabled>5. Monostable Multivibrator using IC 741 (soon)</button>
 <button disabled>6. Astable Multivibrator using IC 741 (soon)</button>
 <button disabled>7. Multi Tone Bell using IC 741 (soon)</button>
@@ -184,6 +184,26 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <details><summary>What is virtual ground?</summary>With negative feedback, pin 2 stays at almost the same voltage as pin 3 (ground).</details>
 <details><summary>Use of a voltage follower?</summary>As a buffer: high input and low output resistance.</details>
 </section>
+<section id="sm" hidden>
+<button id="back5">Back to experiments</button>
+<h1>Summer, Differentiator, Integrator</h1>
+<h2>Aim</h2><p>To use IC 741 as a summer, differentiator and integrator.</p>
+<h2>Theory</h2><p>Summer: Vo = −(Rf/R)(V1 + V2). Differentiator: Vo = −RC dVi/dt. Integrator: Vo = −(1/RC)∫Vi dt. Here R = 10 kΩ and C = 0.01 µF (ideal circuits).</p>
+<h2>Breadboard</h2>
+<label>Circuit<br><select id="m4"><option value="sum">Summer</option><option value="dif">Differentiator</option><option value="int">Integrator</option></select></label>
+<p>Tap a component, then tap its place.</p><div id="tray4"></div><div id="bb4"></div><p id="msg4" role="status"></p>
+<label>Input V1 peak: <b id="v1v">2</b> V<input type="range" id="v1" min="0.5" max="5" step="0.5" value="2"></label>
+<label>Input V2 peak (summer): <b id="v2v">1</b> V<input type="range" id="v2" min="0.5" max="5" step="0.5" value="1"></label>
+<label>Rf (summer): <b id="rf4v">10</b> kΩ<input type="range" id="rf4" min="1" max="100" step="1" value="10"></label>
+<label>Frequency (diff, int): <b id="frv">1000</b> Hz<input type="range" id="fr" min="200" max="2000" step="100" value="1000"></label>
+<label>Input wave<br><select id="sh4"><option value="sine">Sine</option><option value="square">Square</option><option value="tri">Triangle</option></select></label>
+<canvas id="w4" width="560" height="340" role="img" aria-label="Input and output waveforms"></canvas>
+<p>Grey: input V1. Orange: output.</p>
+<h2>Viva questions</h2>
+<details><summary>Output of an integrator for a square wave?</summary>A triangular wave.</details>
+<details><summary>Output of a differentiator for a square wave?</summary>Sharp spikes.</details>
+<details><summary>Why is a resistor put across C in a practical integrator?</summary>To limit low-frequency gain and avoid saturation.</details>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -231,7 +251,7 @@ function draw(t){
   x.beginPath();x.arc(px,py,16,0,7);x.fill();
   requestAnimationFrame(draw);
 }
-const show=id=>{for(const s of ['home','lab','clip','cl','op'])$(s).hidden=s!==id;scrollTo(0,0)};
+const show=id=>{for(const s of ['home','lab','clip','cl','op','sm'])$(s).hidden=s!==id;scrollTo(0,0)};
 $('open').onclick=()=>{reset();show('lab')};
 $('back').onclick=$('back2').onclick=()=>show('home');
 function clip(){
@@ -278,8 +298,8 @@ reset();requestAnimationFrame(draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const h=new Date().getHours();$('hi2').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
 let done=[];try{done=JSON.parse(localStorage.getItem('done'))||[]}catch(e){}
-function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 4 experiments opened`}
-for(const id of ['open','openClip','openCl','openOp'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
+function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 5 experiments opened`}
+for(const id of ['open','openClip','openCl','openOp','openS'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
 $('find').oninput=()=>{
   const q=$('find').value.trim().toLowerCase();let found=0;
   for(const d of document.querySelectorAll('.sub')){const hit=d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=hit&&q!=='';found+=hit}
@@ -406,4 +426,39 @@ for(const id of ['mode','vi','r1','rf'])$(id).oninput=amp;
 $('openOp').addEventListener('click',()=>{show('op');amp()});
 $('back4').onclick=()=>show('home');
 $('rd3').onclick=()=>{if(res)$('obs3').insertAdjacentHTML('beforeend',`<tr><td>${res.name}<td>${res.V}<td>${res.Vo}<td>${res.G}</tr>`)};
+const P4={I:'IC 741',R:'Resistor',C:'Capacitor',S:'±12 V',X:'Remove'},sp4={I:'① IC',A:'② Input 1',B:'③ Input 2',F:'④ Feedback',S:'⑤ Power'};
+let p4='I',o4={};
+const pic4=k=>k==='I'?pic('I'):k==='S'?pic('S'):k==='R'||k==='C'?art(k).replace('>1µF<','>.01µF<'):'';
+for(const k in P4){
+  const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',k===p4);b.innerHTML=pic4(k)+'<br>'+P4[k];
+  b.onclick=()=>{p4=k;for(const o of $('tray4').children)o.setAttribute('aria-pressed',o===b)};$('tray4').append(b);
+}
+for(const k in sp4){
+  const b=document.createElement('button');b.dataset.s=k;
+  b.onclick=()=>{if(p4==='X')delete o4[k];else o4[k]=p4;sum()};$('bb4').append(b);
+}
+function sum(){
+  for(const b of $('bb4').children){const v=o4[b.dataset.s];b.innerHTML=v?pic4(v)+'<br>'+P4[v]:sp4[b.dataset.s]}
+  for(const k of ['v1','v2','rf4','fr'])$(k+'v').textContent=$(k).value;
+  const m=$('m4').value,need={I:'I',A:m==='dif'?'C':'R',B:m==='sum'?'R':undefined,F:m==='int'?'C':'R',S:'S'};
+  const bad=Object.keys(need).find(k=>o4[k]!==need[k]);
+  const msg=bad?(need[bad]?`Put ${P4[need[bad]]} in ${sp4[bad]}.`:'Keep ③ empty for this circuit.'):'';
+  const sh=$('sh4').value,V=+$('v1').value,V2=+$('v2').value,T=1/$('fr').value,dt=2*T/500,RC=1e-4;
+  const w=a=>sh==='square'?(Math.sin(a+1e-6)>=0?1:-1):sh==='tri'?2/Math.PI*Math.asin(Math.sin(a)):Math.sin(a);
+  const vin=[...Array(501)].map((_,x)=>w(x/500*4*Math.PI));
+  let out;
+  if(m==='sum')out=vin.map(v=>-$('rf4').value/10*(V+V2)*v);
+  else if(m==='dif')out=vin.map((v,x)=>-RC*V*(v-w((x-1)/500*4*Math.PI))/dt);
+  else{let a=0;out=vin.map(v=>a+=V*v*dt);const mean=out.slice(0,500).reduce((a,b)=>a+b)/500;out=out.map(v=>-(v-mean)/RC)}
+  out=out.map(v=>Math.max(-11,Math.min(11,v)));
+  $('msg4').textContent=msg||`✅ Output peak ${Math.max(...out.map(Math.abs)).toFixed(1)} V.`;
+  const c=$('w4').getContext('2d');c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let v=-12;v<=12;v+=6){c.fillText(v+' V',2,175-v*13);c.lineWidth=v?0.5:2;c.beginPath();c.moveTo(42,170-v*13);c.lineTo(560,170-v*13);c.stroke()}
+  for(const [data,col,lw] of [[vin.map(v=>V*v),'#8899bb',2],...(msg?[]:[[out,'#ea580c',4]])]){
+    c.strokeStyle=col;c.lineWidth=lw;c.beginPath();data.forEach((v,x)=>c[x?'lineTo':'moveTo'](50+x,170-v*13));c.stroke();
+  }
+}
+for(const id of ['m4','v1','v2','rf4','fr','sh4'])$(id).oninput=sum;
+$('openS').addEventListener('click',()=>{show('sm');sum()});
+$('back5').onclick=()=>show('home');
 </script>
