@@ -78,9 +78,10 @@ progress{accent-color:#22d3ee}
 </style>
 <div id="dash"><div class="top"><h1>🎓 Smart <span>Study</span></h1><p>Virtual Lab: learn, practice, experiment</p></div>
 <div class="me" id="prof"><img src="icon-192.png" alt=""><div><span id="hi2"></span><b id="uname">Student</b><small>Polytechnic | ECE</small></div></div>
-<div class="g"><button data-go="labs" style="--b:#bfe3ff">🔬<b>Virtual experiments</b><small>Run online labs</small></button><button data-go="soon" style="--b:#e6ccff">📚<b>Study notes</b><small>Coming soon</small></button><button data-go="calc" style="--b:#c9f7c5">🧮<b>Quick calculator</b><small>Ohm's law</small></button><button data-go="soon" style="--b:#ffe3b0">📝<b>Previous papers</b><small>Coming soon</small></button><button data-go="soon" style="--b:#e6ccff">🎬<b>Video lectures</b><small>Coming soon</small></button><button data-go="quiz" style="--b:#b6f5e3">✅<b>MCQ quiz</b><small>Test your skills</small></button></div>
+<div class="g"><button data-go="labs" style="--b:#bfe3ff">🔬<b>Virtual experiments</b><small>Run online labs</small></button><button data-go="soon" style="--b:#e6ccff">📚<b>Study notes</b><small>Coming soon</small></button><button data-go="calc" style="--b:#c9f7c5">🧮<b>Quick calculator</b><small>Ohm's law</small></button><button data-go="papers" style="--b:#ffe3b0">📝<b>Previous papers</b><small>Practice well</small></button><button data-go="soon" style="--b:#e6ccff">🎬<b>Video lectures</b><small>Coming soon</small></button><button data-go="quiz" style="--b:#b6f5e3">✅<b>MCQ quiz</b><small>Test your skills</small></button></div>
 <div class="box" id="calc" hidden>Enter current and resistance<br><input id="ci" type="number" inputmode="decimal" placeholder="I (mA)" aria-label="Current in mA"><input id="cr" type="number" inputmode="decimal" placeholder="R (kΩ)" aria-label="Resistance in kilo-ohms"><p id="cv">V = ? volts</p></div>
 <div class="box" id="quiz" hidden></div>
+<div class="box" id="papers" hidden></div>
 <p id="soon" class="box" hidden>This section is coming soon.</p>
 <div class="box" id="pg"><b>🚀 Your goal: score high in exams!</b><p id="prog"></p><progress id="bar" max="17" value="0"></progress><canvas id="scope" width="520" height="130" hidden></canvas></div>
 <div class="box" id="set" hidden>Your name <input id="nm" maxlength="20" aria-label="Your name"><button id="save">Save</button></div>
@@ -638,8 +639,13 @@ let n='';try{n=localStorage.getItem('uname')||''}catch(e){}
 const name=v=>{q('uname').textContent=v||'Student';q('nm').value=v};name(n);
 q('save').onclick=()=>{const v=q('nm').value.trim();name(v);try{localStorage.setItem('uname',v)}catch(e){}q('set').hidden=true;go('prof')};
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='subs')return view(true);view(false);if(k==='set')q('set').hidden=false;go(k)});
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;for(const i of ['calc','quiz','soon'])q(i).hidden=i!==k;if(k==='labs')return view(true);if(k==='quiz')ask(0,0);go(k)});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const k=b.dataset.go;for(const i of ['calc','quiz','papers','soon'])q(i).hidden=i!==k;if(k==='labs')return view(true);if(k==='quiz')ask(0,0);if(k==='papers')papers();go(k)});
 q('ci').oninput=q('cr').oninput=()=>{const i=q('ci').value,r=q('cr').value;q('cv').textContent='V = '+(i&&r?+(i*r).toFixed(3):'?')+' volts'};
+async function papers(){const box=q('papers');box.textContent='Loading papers...';
+try{const r=await fetch('https://api.github.com/repos/SmartStudy296/Virtual_lab-/contents/');if(!r.ok)throw 0;
+const L=(await r.json()).filter(x=>/^paper-.*\.pdf$/i.test(x.name));box.textContent=L.length?'Previous papers':'No papers yet.';
+for(const x of L){const a=document.createElement('a');a.href=encodeURIComponent(x.name);a.target='_blank';a.textContent='📝 '+x.name.slice(6,-4).replace(/[-_]/g,' ');a.style.cssText='display:block;margin:10px 0;color:#ffd60a';box.append(a)}}
+catch(e){box.textContent='Could not load papers. Check internet and try again.'}}
 const Q=[["Silicon diode forward voltage drop is about","0.7 V","0.3 V","5 V"],["Gain of a voltage follower is","1","0","100"],["An astable multivibrator has how many stable states?","None","One","Two"],["A clipper circuit is used to","Remove part of a waveform","Amplify a signal","Store charge"],["Ideal op-amp input impedance is","Infinite","Zero","1 ohm"]];
 function ask(k,sc){const box=q('quiz');if(k===Q.length){box.textContent=`Score: ${sc} of ${Q.length}. Tap MCQ quiz to try again.`;return}
 const [t,...o]=Q[k];box.textContent=`${k+1}. ${t}`;
