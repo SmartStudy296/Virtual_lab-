@@ -1,0 +1,464 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#10284a">
+<title>My Virtual Lab</title>
+<meta name="claude:search" content="A virtual lab app with a home screen of experiments, starting with a swinging pendulum. Change length, gravity and starting angle, record the period in a table, or run short JavaScript to automate experiments. Blueprint-style simulator for learning science and programming.">
+<style>
+:root{box-sizing:border-box;--bg:#eef3fa;--ink:#10284a;--line:#9fb3d1;--card:#fff;--hot:#c2410c;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b30;--ink:#e3edfc;--line:#3b5580;--card:#152743;--hot:#fb923c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1b30;--ink:#e3edfc;--line:#3b5580;--card:#152743;--hot:#fb923c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+canvas{width:100%;border:1px solid var(--line);background:var(--card)}
+label{display:block;margin-top:10px}
+input{width:100%;accent-color:var(--hot)}
+select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{margin:8px 8px 0 0;cursor:pointer}
+textarea{width:100%;font:14px/1.5 ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;text-align:right}
+td,th{border-bottom:1px solid var(--line);padding:4px}
+#home button{display:block;width:100%;margin:12px 0 0;padding:18px;text-align:left;border-left:6px solid var(--hot)}
+h2{margin-top:28px;border-bottom:1px solid var(--line)}
+details{margin:8px 0}
+#home header{background:#10284a;color:#fff;border-radius:22px;padding:20px}
+#home header h1{margin:0;font-size:30px}#home header p{margin:4px 0;color:#c6d5ef}
+progress{width:100%;accent-color:#fb923c}
+#find{font:inherit;width:100%;margin-top:14px;padding:14px 18px;border:1px solid var(--line);border-radius:30px;background:var(--card);color:var(--ink)}
+.sub{background:var(--card);border-radius:18px;margin:12px 0;padding:14px;box-shadow:0 3px 10px #0002}
+.sub summary{display:flex;gap:14px;align-items:center;list-style:none;cursor:pointer}
+.sub i{font-style:normal;font-size:28px;background:var(--c);border-radius:14px;width:56px;height:56px;display:grid;place-items:center}
+.sub small{display:block;opacity:.7}
+#home .sub button{border-left-color:var(--c)}
+#home{margin:-16px;padding:16px;min-height:100vh;color:#eaf6ff;--card:#0d1a33;--line:#24406e;--ink:#eaf6ff;color-scheme:dark;background:radial-gradient(circle at 80% 0,#3b1d7a 0,transparent 45%),radial-gradient(circle at 0 60%,#06465a 0,transparent 45%),#050b18}
+#home header{background:#0d1a33cc;border:1px solid #22d3ee66;box-shadow:0 0 30px #22d3ee33}
+#home header h1{font-size:36px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#scope{border:1px solid #1f5f6b;background:#02120f;border-radius:14px;margin:8px 0}
+progress{accent-color:#22d3ee}
+#find{border-color:#22d3ee66}
+.sub{border:1px solid var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);animation:rise .6s both}
+.sub:nth-of-type(2){animation-delay:.12s}.sub:nth-of-type(3){animation-delay:.24s}.sub:nth-of-type(4){animation-delay:.36s}
+.sub i{box-shadow:0 0 16px var(--c)}
+#home .sub button{background:#132546;color:#eaf6ff}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){.sub{animation:none}}
+#home .sub button:disabled{opacity:.6;cursor:default}
+#bb{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;align-items:center;text-align:center;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2;color:#111}
+#bb span,#tray button[aria-pressed=true]{font-weight:700}
+#bb button{margin:0;min-height:74px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
+.gnd{grid-column:1/4;border-top:4px solid #1d4ed8}
+#tray button[aria-pressed=true]{outline:3px solid var(--hot)}
+#tray button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
+#bb svg{filter:drop-shadow(2px 3px 2px #0006);max-width:100%}
+#bb3,#bb4{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2}
+#bb3 button,#bb4 button{margin:0;min-height:90px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
+#tray3 button,#tray4 button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
+#tray3 button[aria-pressed=true],#tray4 button[aria-pressed=true]{outline:3px solid var(--hot)}
+</style>
+<main>
+<section id="home">
+<header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
+<canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
+<p id="prog"></p><progress id="bar" max="5" value="0"></progress></header>
+<input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
+<h2>Subject labs</h2>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 4 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
+<button id="openCl">2. Clamper Circuits ▶</button>
+<button id="openOp">3. IC 741: Inverting, Non-Inverting, Voltage Follower ▶</button>
+<button id="openS">4. IC 741: Summer, Differentiator, Integrator ▶</button>
+<button disabled>5. Monostable Multivibrator using IC 741 (soon)</button>
+<button disabled>6. Astable Multivibrator using IC 741 (soon)</button>
+<button disabled>7. Multi Tone Bell using IC 741 (soon)</button>
+<button disabled>8. Schmitt Trigger using IC 741 (soon)</button>
+<button disabled>9. RC Phase Shift Oscillator using IC 741 (soon)</button>
+<button disabled>10. Wien Bridge Oscillator using IC 741 (soon)</button>
+<button disabled>11. Astable Multivibrator using IC 555 (soon)</button>
+<button disabled>12. LED Sequencer using IC 555 (soon)</button>
+<button disabled>13. Double Sided Clipper (soon)</button>
+<button disabled>14. Summer, Differentiator, Integrator and Scale Changer (soon)</button>
+<button disabled>15. Simulate Monostable Multivibrator using IC 741 (soon)</button>
+<button disabled>16. Simulate Astable Multivibrator using IC 555 (soon)</button></details>
+<details class="sub" style="--c:#1d4ed8"><summary><i>🔭</i><span><b>Physics Lab</b><small>1 experiment</small></span></summary><button id="open">Pendulum: what changes the swing time?</button></details>
+<details class="sub" style="--c:#14b8a6"><summary><i>🔢</i><span><b>DLD Verilog Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
+<details class="sub" style="--c:#8b5cf6"><summary><i>📡</i><span><b>IoT Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
+<p id="none" hidden>No experiment found.</p>
+</section>
+<section id="lab" hidden>
+<button id="back">Back to experiments</button>
+<h1>Pendulum Lab</h1>
+<canvas id="c" width="560" height="340" role="img" aria-label="Swinging pendulum"></canvas>
+<div id="controls"></div>
+<p>Time for one swing (period): <b id="T"></b></p>
+<button id="rec">Record result</button><button id="clear">Clear table</button>
+<table><thead><tr><th>Length (m)<th>Gravity (m/s²)<th>Angle (°)<th>Period (s)</tr></thead><tbody id="rows"></tbody></table>
+<h2>Code the experiment</h2>
+<p>Use <code>setLength()</code>, <code>setGravity()</code>, <code>setAngle()</code> and <code>record()</code>. Edit this JavaScript, then run it.</p>
+<textarea id="code" rows="6" spellcheck="false">// How does length change the period?
+for (let L = 0.5; L <= 2.5; L += 0.5) {
+  setLength(L);
+  record();
+}</textarea>
+<button id="run">Run code</button>
+<p id="msg" role="status"></p>
+</section>
+<section id="clip" hidden>
+<button id="back2">Back to experiments</button>
+<h1>Clipper Circuits Lab</h1>
+<h2>Aim</h2><p>To study diode clipping circuits and observe their input and output waveforms.</p>
+<h2>Apparatus</h2><p>Function generator, CRO, diodes (1N4007), resistor (10 kΩ), DC supply, breadboard, connecting wires.</p>
+<h2>Theory</h2><p>A clipper removes part of a wave above or below a chosen level without changing the rest. A diode conducts when forward biased by more than its drop VD. In a shunt clipper the output is then held at VB + VD. In a series clipper the diode passes only one half of the wave.</p>
+<h2>Procedure</h2><ol><li>Choose the circuit and study its diagram.</li><li>Set the input peak Vm, bias VB and diode type.</li><li>Observe the input and output waveforms.</li><li>Tap Record reading.</li><li>Repeat for all five circuits.</li></ol>
+<h2>Simulation</h2>
+<label>Circuit<br><select id="type">
+<option value="pos">Shunt positive clipper</option>
+<option value="neg">Shunt negative clipper</option>
+<option value="two">Two-level (combination) clipper</option>
+<option value="spos">Series positive clipper</option>
+<option value="sneg">Series negative clipper</option></select></label>
+<label>Input peak Vm: <b id="vmv"></b> V<input type="range" id="vm" min="1" max="10" step="0.5" value="8"></label>
+<label>Bias voltage VB (shunt only): <b id="vbv"></b> V<input type="range" id="vb" min="0" max="8" step="0.5" value="3"></label>
+<label>Diode<br><select id="vd"><option value="0.7">Silicon (0.7 V)</option><option value="0.3">Germanium (0.3 V)</option><option value="0">Ideal (0 V)</option></select></label>
+<svg id="cir" viewBox="0 0 340 190" width="100%" role="img" aria-label="Circuit diagram" fill="none" stroke="currentColor" stroke-width="2"></svg>
+<p id="how"></p>
+<canvas id="w" width="560" height="320" role="img" aria-label="Input and output waveforms"></canvas>
+<p>Grey: input. Orange: output.</p>
+<p>Output maximum: <b id="hi"></b> V, minimum: <b id="lo"></b> V</p>
+<button id="rd">Record reading</button><button id="rdc">Clear table</button>
+<table><thead><tr><th>Circuit<th>Vm<th>VB<th>Max V<th>Min V</tr></thead><tbody id="obs"></tbody></table>
+<h2>Result</h2><p>The output is cut at the level set by the diode and bias, while the rest follows the input.</p>
+<h2>Viva questions</h2>
+<details><summary>What is another name for a clipper?</summary>Limiter or slicer.</details>
+<details><summary>Clipper vs clamper?</summary>A clipper cuts part of the wave. A clamper shifts the whole wave up or down.</details>
+<details><summary>Why is a resistor used?</summary>It limits the current when the diode conducts.</details>
+<details><summary>Where are clippers used?</summary>Over-voltage protection, wave shaping and noise limiting.</details>
+<h2>Quiz</h2>
+<p>Silicon diode, VB = 3 V. At what level does a shunt positive clipper cut?</p>
+<button class="q">3 V</button><button class="q" data-ok>3.7 V</button><button class="q">2.3 V</button><p id="ans" role="status"></p>
+</section>
+<section id="cl" hidden>
+<button id="back3">Back to experiments</button>
+<h1>Clamper Circuits Lab</h1>
+<h2>Aim</h2><p>To build clamper circuits on a breadboard and observe the DC shift of the output.</p>
+<h2>Apparatus</h2><p>Function generator, CRO, breadboard, capacitor (1 µF), diode 1N4007, resistor (100 kΩ), DC supply, wires.</p>
+<h2>Theory</h2><p>A clamper shifts the whole wave up or down without changing its shape. The capacitor charges through the diode and then holds that voltage. RC must be much larger than the signal period.</p>
+<h2>Breadboard</h2><p>Tap a component, then tap a place on the board. Function generator is on the left, CRO on the right.</p>
+<div id="tray"></div>
+<div id="bb">
+<span>FG ➜</span><button data-s="c">① Series place</button><span>➜ CRO</span>
+<button data-s="d">② Across output: top</button><i></i><button data-s="r">③ Across output: side</button>
+<button data-s="b">④ Below ②, to ground</button><i></i><span></span>
+<span class="gnd">━━━ Ground rail ━━━</span></div>
+<p id="msg2" role="status"></p>
+<label>Input peak: <b id="amv">8</b> V<input type="range" id="am" min="1" max="10" step="0.5" value="8"></label>
+<label>DC supply: <b id="dcv">3</b> V<input type="range" id="dc" min="1" max="6" step="0.5" value="3"></label>
+<label>Input wave<br><select id="shape"><option value="sine">Sine</option><option value="square">Square</option><option value="tri">Triangle</option></select></label>
+<canvas id="w2" width="560" height="340" role="img" aria-label="Clamper input and output"></canvas>
+<p>Grey: input. Orange: output.</p>
+<button id="rd2">Record reading</button>
+<table><thead><tr><th>Circuit<th>Max V<th>Min V</tr></thead><tbody id="obs2"></tbody></table>
+<h2>Procedure</h2><ol><li>Capacitor in ①.</li><li>Diode in ②. Tap it again with Diode selected to reverse it.</li><li>Resistor in ③.</li><li>Wire or DC supply in ④.</li><li>Observe and record the output.</li></ol>
+<h2>Viva questions</h2>
+<details><summary>Other name of a clamper?</summary>DC restorer.</details>
+<details><summary>Which component stores the shift?</summary>The capacitor.</details>
+<details><summary>Does the peak-to-peak value change?</summary>No, ideally it stays the same.</details>
+</section>
+<section id="op" hidden>
+<button id="back4">Back to experiments</button>
+<h1>IC 741 Op-Amp Lab</h1>
+<h2>Aim</h2><p>To use IC 741 as an inverting amplifier, non-inverting amplifier and voltage follower.</p>
+<h2>Apparatus</h2><p>IC 741, resistors, ±12 V supply, function generator, CRO, breadboard, wires.</p>
+<h2>Theory</h2><p>Inverting gain = −Rf/R1. Non-inverting gain = 1 + Rf/R1. Follower gain = 1. The output cannot go beyond about ±11 V with a ±12 V supply.</p>
+<h2>Breadboard</h2>
+<label>Circuit<br><select id="mode"><option value="inv">Inverting amplifier</option><option value="non">Non-inverting amplifier</option><option value="fol">Voltage follower</option></select></label>
+<p id="pins"></p><p>Tap a component, then tap its place.</p>
+<div id="tray3"></div><div id="bb3"></div><p id="msg3" role="status"></p>
+<label>Input peak: <b id="viv">1</b> V<input type="range" id="vi" min="0.5" max="5" step="0.5" value="1"></label><label>R1: <b id="r1v">1</b> kΩ<input type="range" id="r1" min="1" max="10" step="1" value="1"></label><label>Rf: <b id="rfv">10</b> kΩ<input type="range" id="rf" min="1" max="100" step="1" value="10"></label>
+<canvas id="w3" width="560" height="340" role="img" aria-label="Op-amp input and output"></canvas>
+<p>Grey: input. Orange: output.</p>
+<button id="rd3">Record reading</button>
+<table><thead><tr><th>Circuit<th>Vi<th>Vo<th>Gain</tr></thead><tbody id="obs3"></tbody></table>
+<h2>Viva questions</h2>
+<details><summary>Which pin is the output?</summary>Pin 6.</details>
+<details><summary>What is virtual ground?</summary>With negative feedback, pin 2 stays at almost the same voltage as pin 3 (ground).</details>
+<details><summary>Use of a voltage follower?</summary>As a buffer: high input and low output resistance.</details>
+</section>
+<section id="sm" hidden>
+<button id="back5">Back to experiments</button>
+<h1>Summer, Differentiator, Integrator</h1>
+<h2>Aim</h2><p>To use IC 741 as a summer, differentiator and integrator.</p>
+<h2>Theory</h2><p>Summer: Vo = −(Rf/R)(V1 + V2). Differentiator: Vo = −RC dVi/dt. Integrator: Vo = −(1/RC)∫Vi dt. Here R = 10 kΩ and C = 0.01 µF (ideal circuits).</p>
+<h2>Breadboard</h2>
+<label>Circuit<br><select id="m4"><option value="sum">Summer</option><option value="dif">Differentiator</option><option value="int">Integrator</option></select></label>
+<p>Tap a component, then tap its place.</p><div id="tray4"></div><div id="bb4"></div><p id="msg4" role="status"></p>
+<label>Input V1 peak: <b id="v1v">2</b> V<input type="range" id="v1" min="0.5" max="5" step="0.5" value="2"></label>
+<label>Input V2 peak (summer): <b id="v2v">1</b> V<input type="range" id="v2" min="0.5" max="5" step="0.5" value="1"></label>
+<label>Rf (summer): <b id="rf4v">10</b> kΩ<input type="range" id="rf4" min="1" max="100" step="1" value="10"></label>
+<label>Frequency (diff, int): <b id="frv">1000</b> Hz<input type="range" id="fr" min="200" max="2000" step="100" value="1000"></label>
+<label>Input wave<br><select id="sh4"><option value="sine">Sine</option><option value="square">Square</option><option value="tri">Triangle</option></select></label>
+<canvas id="w4" width="560" height="340" role="img" aria-label="Input and output waveforms"></canvas>
+<p>Grey: input V1. Orange: output.</p>
+<h2>Viva questions</h2>
+<details><summary>Output of an integrator for a square wave?</summary>A triangular wave.</details>
+<details><summary>Output of a differentiator for a square wave?</summary>Sharp spikes.</details>
+<details><summary>Why is a resistor put across C in a practical integrator?</summary>To limit low-frequency gain and avoid saturation.</details>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={length:1.5,gravity:9.81,angle:30};
+const spec={length:['Length (m)',0.2,3,0.1],gravity:['Gravity (m/s²), Moon 1.62, Earth 9.81',1,25,0.01],angle:['Starting angle (°)',5,90,1]};
+let th,w,last;
+function period(){
+  let a=1,b=Math.cos(S.angle*Math.PI/360);
+  for(let i=0;i<6;i++)[a,b]=[(a+b)/2,Math.sqrt(a*b)];
+  return 2*Math.PI*Math.sqrt(S.length/S.gravity)/a;
+}
+function reset(){th=S.angle*Math.PI/180;w=0;$('T').textContent=period().toFixed(3)+' s'}
+function set(k,v){
+  const [,min,max]=spec[k];
+  if(!Number.isFinite(v))throw Error(k+' needs a number');
+  S[k]=Math.min(max,Math.max(min,+v.toFixed(2)));
+  $(k).value=S[k];$(k+'v').textContent=S[k];reset();
+}
+for(const k in spec){
+  const [name,min,max,step]=spec[k];
+  $('controls').insertAdjacentHTML('beforeend',`<label>${name}: <b id="${k}v">${S[k]}</b><input type="range" id="${k}" min="${min}" max="${max}" step="${step}" value="${S[k]}"></label>`);
+  $(k).oninput=e=>set(k,+e.target.value);
+}
+function record(){
+  if($('rows').rows.length>=100)throw Error('The table is full. Clear it first.');
+  $('rows').insertAdjacentHTML('beforeend',`<tr><td>${S.length}<td>${S.gravity}<td>${S.angle}<td>${period().toFixed(3)}</tr>`);
+}
+$('rec').onclick=()=>{try{record()}catch(e){$('msg').textContent=e.message}};
+$('clear').onclick=()=>$('rows').textContent='';
+$('run').onclick=()=>{
+  try{
+    new Function('setLength','setGravity','setAngle','record',$('code').value)(v=>set('length',v),v=>set('gravity',v),v=>set('angle',v),record);
+    $('msg').textContent='Code finished. Check the table.';
+  }catch(e){$('msg').textContent='Fix this and run again: '+e.message}
+};
+const x=$('c').getContext('2d');
+function draw(t){
+  const dt=Math.min((t-(last||t))/1000,0.05)/20;last=t;
+  for(let i=0;i<20;i++){w-=S.gravity/S.length*Math.sin(th)*dt;th+=w*dt}
+  const r=S.length*95,px=280+r*Math.sin(th),py=20+r*Math.cos(th),css=getComputedStyle(document.documentElement);
+  x.clearRect(0,0,560,340);
+  x.strokeStyle=css.getPropertyValue('--ink');x.lineWidth=3;
+  x.beginPath();x.moveTo(280,20);x.lineTo(px,py);x.stroke();
+  x.fillStyle=css.getPropertyValue('--hot');
+  x.beginPath();x.arc(px,py,16,0,7);x.fill();
+  requestAnimationFrame(draw);
+}
+const show=id=>{for(const s of ['home','lab','clip','cl','op','sm'])$(s).hidden=s!==id;scrollTo(0,0)};
+$('open').onclick=()=>{reset();show('lab')};
+$('back').onclick=$('back2').onclick=()=>show('home');
+function clip(){
+  const t=$('type').value,A=+$('vm').value,B=+$('vb').value,D=+$('vd').value,L=+(B+D).toFixed(1),series=t[0]==='s';
+  $('vmv').textContent=A;$('vbv').textContent=B;$('vb').disabled=series;
+  const f={pos:v=>Math.min(v,L),neg:v=>Math.max(v,-L),two:v=>Math.max(-L,Math.min(v,L)),spos:v=>v<-D?v+D:0,sneg:v=>v>D?v-D:0}[t];
+  $('how').textContent={pos:`Diode and bias across the output. Above +${L} V the diode conducts and cuts the top.`,neg:`Reversed diode and bias across the output. Below -${L} V it conducts and cuts the bottom.`,two:`Two diode branches in opposite directions hold the output between -${L} V and +${L} V.`,spos:'Diode in series with the load. Only the negative half passes.',sneg:'Diode in series with the load. Only the positive half passes.'}[t];
+  const c=$('w').getContext('2d'),css=getComputedStyle(document.documentElement);
+  c.clearRect(0,0,560,320);c.font='16px sans-serif';
+  for(let v=-10;v<=10;v+=5){
+    c.fillStyle=css.getPropertyValue('--ink');c.fillText(v+' V',4,165-v*14);
+    c.strokeStyle=css.getPropertyValue('--line');c.lineWidth=v?0.5:2;
+    c.beginPath();c.moveTo(45,160-v*14);c.lineTo(560,160-v*14);c.stroke();
+  }
+  let hi=0,lo=0;
+  for(const out of [false,true]){
+    c.strokeStyle=css.getPropertyValue(out?'--hot':'--line');c.lineWidth=out?4:2;c.beginPath();
+    for(let i=0;i<=500;i++){
+      let v=A*Math.sin(i/500*4*Math.PI);
+      if(out){v=f(v);hi=Math.max(hi,v);lo=Math.min(lo,v)}
+      c[i?'lineTo':'moveTo'](50+i,160-v*14);
+    }
+    c.stroke();
+  }
+  $('hi').textContent=hi.toFixed(1);$('lo').textContent=lo.toFixed(1);
+}
+for(const id of ['type','vm','vb','vd'])$(id).oninput=clip;
+function circuit(t){
+  const path=d=>`<path d="${d}"/>`,text=(x,y,v)=>`<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-size="14">${v}</text>`;
+  const res=(x,y,v)=>v?`<rect x="${x-8}" y="${y}" width="16" height="40"/>`:`<rect x="${x}" y="${y-8}" width="40" height="16"/>`;
+  const branch=(x,up)=>path(`M${x} 40V60`)+path(up?`M${x-12} 84H${x+12}L${x} 62ZM${x-12} 61H${x+12}M${x} 84V112`:`M${x-12} 60H${x+12}L${x} 82ZM${x-12} 83H${x+12}M${x} 83V112`)+path(`M${x-(up?8:16)} 112H${x+(up?8:16)}M${x-(up?16:8)} 122H${x+(up?16:8)}M${x} 122V160`)+text(x+18,122,'VB');
+  let h=path('M30 160H310')+text(4,105,'Vin')+text(306,105,'Vo');
+  if(t[0]==='s')h+=path((t==='spos'?'M30 40H100M130 28V52L100 40ZM100 28V52M130 40H310':'M30 40H100M100 28V52L130 40ZM130 28V52M130 40H310')+'M230 40V80M230 120V160')+res(230,80,1)+text(245,106,'R');
+  else h+=path('M30 40H70M110 40H310')+res(70,40)+text(84,24,'R')+(t!=='neg'?branch(t==='two'?160:200,false):'')+(t!=='pos'?branch(t==='two'?240:200,true):'');
+  $('cir').innerHTML=h;
+}
+$('type').addEventListener('input',()=>circuit($('type').value));
+$('openClip').addEventListener('click',()=>circuit($('type').value));
+$('rd').onclick=()=>$('obs').insertAdjacentHTML('beforeend',`<tr><td>${$('type').selectedOptions[0].text}<td>${$('vm').value}<td>${$('type').value[0]==='s'?'-':$('vb').value}<td>${$('hi').textContent}<td>${$('lo').textContent}</tr>`);
+$('rdc').onclick=()=>$('obs').textContent='';
+for(const b of document.querySelectorAll('.q'))b.onclick=()=>$('ans').textContent='ok' in b.dataset?'Correct!':'Not quite. Add the diode drop to VB.';
+$('openClip').onclick=()=>{show('clip');clip()};
+reset();requestAnimationFrame(draw);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const h=new Date().getHours();$('hi2').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
+let done=[];try{done=JSON.parse(localStorage.getItem('done'))||[]}catch(e){}
+function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 5 experiments opened`}
+for(const id of ['open','openClip','openCl','openOp','openS'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
+$('find').oninput=()=>{
+  const q=$('find').value.trim().toLowerCase();let found=0;
+  for(const d of document.querySelectorAll('.sub')){const hit=d.textContent.toLowerCase().includes(q);d.hidden=!hit;d.open=hit&&q!=='';found+=hit}
+  $('none').hidden=found>0;
+};
+progress();
+const sc=$('scope').getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function wave(t){
+  if(!$('home').hidden){
+    sc.clearRect(0,0,520,130);sc.lineWidth=1;sc.strokeStyle='#14403a';sc.beginPath();
+    for(let x=0;x<=520;x+=40){sc.moveTo(x,0);sc.lineTo(x,130)}
+    for(let y=5;y<=130;y+=30){sc.moveTo(0,y);sc.lineTo(520,y)}
+    sc.stroke();sc.lineWidth=3;sc.shadowBlur=12;
+    for(const [c,clip] of [['#22d3ee',99],['#f472b6',24]]){
+      sc.strokeStyle=sc.shadowColor=c;sc.beginPath();
+      for(let x=0;x<=520;x+=3)sc[x?'lineTo':'moveTo'](x,65-Math.max(-clip,Math.min(clip,48*Math.sin(x/38-(calm?0:t/300)))));
+      sc.stroke();
+    }
+    sc.shadowBlur=0;
+  }
+  if(!calm)requestAnimationFrame(wave);
+}
+wave(0);
+const parts={C:'🔋 Capacitor',D:'▶| Diode',R:'〰 Resistor',W:'➖ Wire','3':'DC + supply','-3':'DC − supply',X:'❌ Remove'};
+let pick='C',put={},up=false,last2=null;
+const slots=document.querySelectorAll('#bb button');
+for(const k of ['C','D','R','W','3','-3','X']){
+  const b=document.createElement('button');b.textContent=parts[k];b.setAttribute('aria-pressed',k===pick);
+  b.onclick=()=>{pick=k;for(const o of $('tray').children)o.setAttribute('aria-pressed',o===b)};$('tray').append(b);
+}
+for(const el of slots){el.dataset.t=el.textContent;el.onclick=()=>{
+  const k=el.dataset.s;
+  if(pick==='X')delete put[k];else{if(pick==='D'&&put[k]==='D')up=!up;put[k]=pick}
+  clamp();
+}}
+function art(k){
+  const leg='<path d="M4 25H96" stroke="#9aa0a6" stroke-width="3"/>';
+  const box=(x,w,c,h=28,r=6)=>`<rect x="${x}" y="${25-h/2}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+  const txt=(t,c)=>`<text x="50" y="30" text-anchor="middle" font-size="14" fill="${c}">${t}</text>`;
+  const body={
+    C:leg+box(27,46,'#1e40af',38,9)+box(31,7,'#cbd5e1',38,0)+txt('1µF','#fff'),
+    D:leg+box(28,44,'#18181b',22,4)+box(60,7,'#d4d4d8',22,0),
+    R:leg+box(24,52,'#e7c99a',22,11)+['#7c4a1e','#111','#facc15'].map((c,i)=>box(33+i*9,5,c,22,0)).join('')+box(65,4,'#c9a227',22,0),
+    W:'<path d="M4 25C30 0 70 50 96 25" fill="none" stroke="#16a34a" stroke-width="6"/>',
+    '3':leg+box(20,60,'#b91c1c',32)+txt(`+ ${$('dc').value}V −`,'#fff'),
+    '-3':leg+box(20,60,'#374151',32)+txt(`− ${$('dc').value}V +`,'#fff')
+  }[k];
+  return body?`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${body}</svg>`:'';
+}
+for(const [i,k] of ['C','D','R','W','3','-3','X'].entries())$('tray').children[i].innerHTML=art(k)+'<br>'+parts[k].replace(/^\S+ /,'');
+function clamp(){
+  for(const el of slots){const v=put[el.dataset.s];if(!v)el.textContent=el.dataset.t;
+    else{
+      el.innerHTML=art(v)+'<br>'+(v==='D'?(up?'Band (cathode) on top':'Band (cathode) below'):v==='C'?'1 µF':v==='R'?'100 kΩ':v==='W'?'Wire':parts[v]);
+      const pic=el.querySelector('svg');
+      if(el.dataset.s!=='c')pic.style.transform=`rotate(${v==='D'&&up?-90:90}deg)`,pic.style.margin='22px 0';
+    }}
+  const E=+$('dc').value,bias=put.b==='3'?E:put.b==='-3'?-E:0;$('amv').textContent=$('am').value;$('dcv').textContent=E;
+  let m='';
+  if(put.c!=='C')m='Put the capacitor in ① (series).';
+  else if(put.d!=='D')m='Put the diode in ② (across the output).';
+  else if(put.r!=='R')m='Put the resistor in ③.';
+  else if(!['W','3','-3'].includes(put.b))m='Close the diode branch: wire or DC supply in ④.';
+  const A=+$('am').value,D=0.7,shift=m?0:up?Math.max(0,A+bias-D):-Math.max(0,A-bias-D);
+  last2=m?null:{name:(up?'Positive':'Negative')+' clamper'+(bias?`, bias ${bias} V`:''),hi:(A+shift).toFixed(1),lo:(shift-A).toFixed(1)};
+  $('msg2').textContent=m||`✅ ${last2.name}: the wave shifted ${up?'up':'down'}. Max ${last2.hi} V, min ${last2.lo} V.`;
+  const c=$('w2').getContext('2d'),sh=$('shape').value,wv=a=>sh==='square'?Math.sign(Math.sin(a))||1:sh==='tri'?2/Math.PI*Math.asin(Math.sin(a)):Math.sin(a);c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let v=-16;v<=16;v+=8){c.fillText(v+' V',2,175-v*9);c.lineWidth=v?0.5:2;c.beginPath();c.moveTo(42,170-v*9);c.lineTo(560,170-v*9);c.stroke()}
+  for(const out of m?[false]:[false,true]){
+    c.strokeStyle=out?'#ea580c':'#8899bb';c.lineWidth=out?4:2;c.beginPath();
+    for(let x=0;x<=500;x++)c[x?'lineTo':'moveTo'](50+x,170-(A*wv(x/500*4*Math.PI)+(out?shift:0))*9);
+    c.stroke();
+  }
+}
+$('openCl').addEventListener('click',()=>{show('cl');clamp()});
+for(const id of ['am','dc','shape'])$(id).oninput=clamp;
+$('back3').onclick=()=>show('home');
+$('rd2').onclick=()=>{if(last2)$('obs2').insertAdjacentHTML('beforeend',`<tr><td>${last2.name}<td>${last2.hi}<td>${last2.lo}</tr>`)};
+const P3={I:'IC 741',A:'R1',F:'Rf',W:'Wire',S:'±12 V',X:'Remove'},spots={I:'① IC',A:'② R1 (input side)',F:'③ Feedback (6 → 2)',S:'④ Power (7, 4)'};
+let pk='I',on={},res=null;
+function pic(k){
+  const wrap=b=>`<svg viewBox="0 0 100 50" width="88" height="44" aria-hidden="true">${b}</svg>`;
+  if(k==='I')return wrap([18,36,54,72].map(x=>`<path d="M${x+5} 2V48" stroke="#9aa0a6" stroke-width="5"/>`).join('')+'<rect x="12" y="10" width="76" height="30" rx="3" fill="#18181b"/><circle cx="12" cy="25" r="5" fill="#555"/><text x="52" y="30" text-anchor="middle" font-size="14" fill="#fff">LM741</text>');
+  if(k==='W')return art('W');
+  if(k==='S')return wrap('<rect x="14" y="8" width="72" height="34" rx="5" fill="#b91c1c"/><text x="50" y="31" text-anchor="middle" font-size="15" fill="#fff">+12 −12</text>');
+  if(k==='A'||k==='F'){
+    const ohm=$(k==='A'?'r1':'rf').value*1000,str=String(ohm),col=['#111','#7c4a1e','#dc2626','#f97316','#facc15','#16a34a','#2563eb','#7c3aed','#6b7280','#fff'];
+    return wrap('<path d="M4 25H96" stroke="#9aa0a6" stroke-width="3"/><rect x="24" y="14" width="52" height="22" rx="11" fill="#e7c99a"/>'+[+str[0],+str[1],str.length-2].map((n,i)=>`<rect x="${33+i*9}" y="14" width="5" height="22" fill="${col[n]}"/>`).join('')+'<rect x="65" y="14" width="4" height="22" fill="#c9a227"/>');
+  }
+  return '';
+}
+for(const k in P3){
+  const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',k===pk);
+  b.onclick=()=>{pk=k;for(const o of $('tray3').children)o.setAttribute('aria-pressed',o===b)};$('tray3').append(b);
+}
+for(const k in spots){
+  const b=document.createElement('button');b.dataset.s=k;
+  b.onclick=()=>{if(pk==='X')delete on[k];else on[k]=pk;amp()};$('bb3').append(b);
+}
+function amp(){
+  for(const b of $('tray3').children)b.innerHTML=pic(b.dataset.k)+'<br>'+P3[b.dataset.k];
+  for(const b of $('bb3').children){const v=on[b.dataset.s];b.innerHTML=(v?pic(v)+'<br>':'')+(v?P3[v]:spots[b.dataset.s])}
+  const m=$('mode').value,V=+$('vi').value,a=+$('r1').value,f=+$('rf').value;
+  for(const k of ['vi','r1','rf'])$(k+'v').textContent=$(k).value;
+  $('pins').textContent={inv:'Vin → R1 → pin 2. Rf from pin 6 to pin 2. Pin 3 to ground.',non:'Vin → pin 3. R1 from pin 2 to ground. Rf from pin 6 to pin 2.',fol:'Vin → pin 3. Wire from pin 6 to pin 2. No resistors needed.'}[m];
+  let msg='';
+  if(on.I!=='I')msg='Put IC 741 in ①.';
+  else if(on.S!=='S')msg='Give power: ±12 V in ④.';
+  else if(m==='fol'){if(on.F!=='W'||on.A)msg='Follower: wire in ③ and keep ② empty.'}
+  else if(on.A!=='A')msg='Put R1 in ②.';
+  else if(on.F!=='F')msg='Put Rf in ③.';
+  const G=m==='inv'?-f/a:m==='non'?1+f/a:1,clip=v=>Math.max(-11,Math.min(11,v)),Vo=Math.min(11,Math.abs(G)*V);
+  res=msg?null:{name:$('mode').selectedOptions[0].text,V,Vo:Vo.toFixed(1),G:+G.toFixed(2)};
+  $('msg3').textContent=msg||`✅ Gain ${res.G}, output peak ${res.Vo} V${Math.abs(G)*V>11?' (saturated: wave is cut)':''}.`;
+  const c=$('w3').getContext('2d');c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let v=-12;v<=12;v+=6){c.fillText(v+' V',2,175-v*13);c.lineWidth=v?0.5:2;c.beginPath();c.moveTo(42,170-v*13);c.lineTo(560,170-v*13);c.stroke()}
+  for(const out of msg?[false]:[false,true]){
+    c.strokeStyle=out?'#ea580c':'#8899bb';c.lineWidth=out?4:2;c.beginPath();
+    for(let x=0;x<=500;x++){const y=V*Math.sin(x/500*4*Math.PI);c[x?'lineTo':'moveTo'](50+x,170-(out?clip(G*y):y)*13)}
+    c.stroke();
+  }
+}
+for(const id of ['mode','vi','r1','rf'])$(id).oninput=amp;
+$('openOp').addEventListener('click',()=>{show('op');amp()});
+$('back4').onclick=()=>show('home');
+$('rd3').onclick=()=>{if(res)$('obs3').insertAdjacentHTML('beforeend',`<tr><td>${res.name}<td>${res.V}<td>${res.Vo}<td>${res.G}</tr>`)};
+const P4={I:'IC 741',R:'Resistor',C:'Capacitor',S:'±12 V',X:'Remove'},sp4={I:'① IC',A:'② Input 1',B:'③ Input 2',F:'④ Feedback',S:'⑤ Power'};
+let p4='I',o4={};
+const pic4=k=>k==='I'?pic('I'):k==='S'?pic('S'):k==='R'||k==='C'?art(k).replace('>1µF<','>.01µF<'):'';
+for(const k in P4){
+  const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-pressed',k===p4);b.innerHTML=pic4(k)+'<br>'+P4[k];
+  b.onclick=()=>{p4=k;for(const o of $('tray4').children)o.setAttribute('aria-pressed',o===b)};$('tray4').append(b);
+}
+for(const k in sp4){
+  const b=document.createElement('button');b.dataset.s=k;
+  b.onclick=()=>{if(p4==='X')delete o4[k];else o4[k]=p4;sum()};$('bb4').append(b);
+}
+function sum(){
+  for(const b of $('bb4').children){const v=o4[b.dataset.s];b.innerHTML=v?pic4(v)+'<br>'+P4[v]:sp4[b.dataset.s]}
+  for(const k of ['v1','v2','rf4','fr'])$(k+'v').textContent=$(k).value;
+  const m=$('m4').value,need={I:'I',A:m==='dif'?'C':'R',B:m==='sum'?'R':undefined,F:m==='int'?'C':'R',S:'S'};
+  const bad=Object.keys(need).find(k=>o4[k]!==need[k]);
+  const msg=bad?(need[bad]?`Put ${P4[need[bad]]} in ${sp4[bad]}.`:'Keep ③ empty for this circuit.'):'';
+  const sh=$('sh4').value,V=+$('v1').value,V2=+$('v2').value,T=1/$('fr').value,dt=2*T/500,RC=1e-4;
+  const w=a=>sh==='square'?(Math.sin(a+1e-6)>=0?1:-1):sh==='tri'?2/Math.PI*Math.asin(Math.sin(a)):Math.sin(a);
+  const vin=[...Array(501)].map((_,x)=>w(x/500*4*Math.PI));
+  let out;
+  if(m==='sum')out=vin.map(v=>-$('rf4').value/10*(V+V2)*v);
+  else if(m==='dif')out=vin.map((v,x)=>-RC*V*(v-w((x-1)/500*4*Math.PI))/dt);
+  else{let a=0;out=vin.map(v=>a+=V*v*dt);const mean=out.slice(0,500).reduce((a,b)=>a+b)/500;out=out.map(v=>-(v-mean)/RC)}
+  out=out.map(v=>Math.max(-11,Math.min(11,v)));
+  $('msg4').textContent=msg||`✅ Output peak ${Math.max(...out.map(Math.abs)).toFixed(1)} V.`;
+  const c=$('w4').getContext('2d');c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let v=-12;v<=12;v+=6){c.fillText(v+' V',2,175-v*13);c.lineWidth=v?0.5:2;c.beginPath();c.moveTo(42,170-v*13);c.lineTo(560,170-v*13);c.stroke()}
+  for(const [data,col,lw] of [[vin.map(v=>V*v),'#8899bb',2],...(msg?[]:[[out,'#ea580c',4]])]){
+    c.strokeStyle=col;c.lineWidth=lw;c.beginPath();data.forEach((v,x)=>c[x?'lineTo':'moveTo'](50+x,170-v*13));c.stroke();
+  }
+}
+for(const id of ['m4','v1','v2','rf4','fr','sh4'])$(id).oninput=sum;
+$('openS').addEventListener('click',()=>{show('sm');sum()});
+$('back5').onclick=()=>show('home');
+</script>
