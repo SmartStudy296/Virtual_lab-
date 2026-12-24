@@ -56,30 +56,34 @@ progress{accent-color:#22d3ee}
 #bb3 button,#bb4 button,#bb5 button{margin:0;min-height:90px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
 #tray3 button,#tray4 button,#tray5 button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
 #tray3 button[aria-pressed=true],#tray4 button[aria-pressed=true],#tray5 button[aria-pressed=true]{outline:3px solid var(--hot)}
+#gbb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:12px;background:radial-gradient(#8a8f98 2px,transparent 3px) 0 0/16px 16px,#eceae2}
+#gbb button{margin:0;min-height:90px;font-size:13px;background:#fffc;color:#111;border:2px dashed #555}
+#gtray button{padding:6px;font-size:13px;background:#f8fafc;color:#111}
+#gtray button[aria-pressed=true]{outline:3px solid var(--hot)}
 </style>
 <main>
 <section id="home">
 <header><p id="hi2"></p><h1>My Virtual Lab</h1><p>Smart study, one experiment at a time</p>
 <canvas id="scope" width="520" height="130" aria-hidden="true"></canvas>
-<p id="prog"></p><progress id="bar" max="6" value="0"></progress></header>
+<p id="prog"></p><progress id="bar" max="17" value="0"></progress></header>
 <input type="search" id="find" placeholder="🔍 Search experiments" aria-label="Search experiments">
 <h2>Subject labs</h2>
-<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · 5 ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
+<details class="sub" style="--c:#c2410c"><summary><i>⚡</i><span><b>Electronic Devices Lab</b><small>16 experiments · all ready</small></span></summary><button id="openClip">1. Clipper Circuits ▶</button>
 <button id="openCl">2. Clamper Circuits ▶</button>
 <button id="openOp">3. IC 741: Inverting, Non-Inverting, Voltage Follower ▶</button>
 <button id="openS">4. IC 741: Summer, Differentiator, Integrator ▶</button>
 <button id="openM">5. Monostable Multivibrator using IC 741 ▶</button>
-<button disabled>6. Astable Multivibrator using IC 741 (soon)</button>
-<button disabled>7. Multi Tone Bell using IC 741 (soon)</button>
-<button disabled>8. Schmitt Trigger using IC 741 (soon)</button>
-<button disabled>9. RC Phase Shift Oscillator using IC 741 (soon)</button>
-<button disabled>10. Wien Bridge Oscillator using IC 741 (soon)</button>
-<button disabled>11. Astable Multivibrator using IC 555 (soon)</button>
-<button disabled>12. LED Sequencer using IC 555 (soon)</button>
-<button disabled>13. Double Sided Clipper (soon)</button>
-<button disabled>14. Summer, Differentiator, Integrator and Scale Changer (soon)</button>
-<button disabled>15. Simulate Monostable Multivibrator using IC 741 (soon)</button>
-<button disabled>16. Simulate Astable Multivibrator using IC 555 (soon)</button></details>
+<button data-x="6">6. Astable Multivibrator using IC 741 ▶</button>
+<button data-x="7">7. Multi Tone Bell using IC 741 ▶</button>
+<button data-x="8">8. Schmitt Trigger using IC 741 ▶</button>
+<button data-x="9">9. RC Phase Shift Oscillator using IC 741 ▶</button>
+<button data-x="10">10. Wien Bridge Oscillator using IC 741 ▶</button>
+<button data-x="11">11. Astable Multivibrator using IC 555 ▶</button>
+<button data-x="12">12. LED Sequencer using IC 555 ▶</button>
+<button data-x="13">13. Double Sided Clipper ▶</button>
+<button data-x="14">14. Summer, Differentiator, Integrator and Scale Changer ▶</button>
+<button data-x="15">15. Simulate Monostable Multivibrator using IC 741 ▶</button>
+<button data-x="16">16. Simulate Astable Multivibrator using IC 555 ▶</button></details>
 <details class="sub" style="--c:#1d4ed8"><summary><i>🔭</i><span><b>Physics Lab</b><small>1 experiment</small></span></summary><button id="open">Pendulum: what changes the swing time?</button></details>
 <details class="sub" style="--c:#14b8a6"><summary><i>🔢</i><span><b>DLD Verilog Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
 <details class="sub" style="--c:#8b5cf6"><summary><i>📡</i><span><b>IoT Lab</b><small>Coming soon</small></span></summary><p>Experiments will be added here.</p></details>
@@ -226,6 +230,14 @@ for (let L = 0.5; L <= 2.5; L += 0.5) {
 <details><summary>Job of the diode across C?</summary>It holds the capacitor at about +0.7 V in the stable state.</details>
 <details><summary>Another name?</summary>One-shot multivibrator.</details>
 </section>
+<section id="gx" hidden><button id="back7">Back to experiments</button><h1 id="gt"></h1>
+<h2>Aim</h2><p id="ga"></p><h2>Theory</h2><p id="gth"></p>
+<h2>Circuit diagram</h2><svg id="gd" viewBox="0 0 340 220" width="100%" role="img" aria-label="Circuit diagram" fill="none" stroke="currentColor" stroke-width="2"></svg>
+<div id="gbw"><h2>Procedure</h2><ol><li>Study the circuit diagram.</li><li>Tap a component, then tap its place on the board.</li><li>Place IC 741 and ±12 V, then the other parts.</li><li>Move the sliders, observe the waveform and note the values.</li></ol>
+<h2>Breadboard</h2><div id="gtray"></div><div id="gbb"></div></div>
+<h2>Simulation</h2><div id="gs"></div><p id="gm" role="status"></p><div id="led" style="font-size:26px"></div>
+<canvas id="gw" width="560" height="340" role="img" aria-label="Waveforms"></canvas><p>Orange: output. Blue: input or capacitor.</p>
+<h2>Viva question</h2><details><summary id="gq"></summary><p id="gans"></p></details></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -273,7 +285,7 @@ function draw(t){
   x.beginPath();x.arc(px,py,16,0,7);x.fill();
   requestAnimationFrame(draw);
 }
-const show=id=>{for(const s of ['home','lab','clip','cl','op','sm','mo'])$(s).hidden=s!==id;scrollTo(0,0)};
+const show=id=>{for(const s of ['home','lab','clip','cl','op','sm','mo','gx'])$(s).hidden=s!==id;scrollTo(0,0)};
 $('open').onclick=()=>{reset();show('lab')};
 $('back').onclick=$('back2').onclick=()=>show('home');
 function clip(){
@@ -320,7 +332,7 @@ reset();requestAnimationFrame(draw);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const h=new Date().getHours();$('hi2').textContent=h<12?'Good morning 👋':h<17?'Good afternoon 👋':'Good evening 👋';
 let done=[];try{done=JSON.parse(localStorage.getItem('done'))||[]}catch(e){}
-function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 6 experiments opened`}
+function progress(){$('bar').value=done.length;$('prog').textContent=`Progress: ${done.length} of 17 experiments opened`}
 for(const id of ['open','openClip','openCl','openOp','openS','openM'])$(id).addEventListener('click',()=>{if(!done.includes(id)){done.push(id);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress()});
 $('find').oninput=()=>{
   const q=$('find').value.trim().toLowerCase();let found=0;
@@ -536,4 +548,56 @@ function draw(){
 }
 for(const id of ['cl','op','sm','mo'])$(id).addEventListener('click',draw),$(id).addEventListener('input',draw);
 for(const id of ['openCl','openOp','openS','openM'])$(id).addEventListener('click',draw);
+const R=['R','R (kΩ)',1,20,1,10],C=['C','C (µF)',.01,.2,.01,.1],V=['V','Input peak (V)',1,10,.5,5],clamp11=v=>Math.max(-11,Math.min(11,v)),sq=x=>x%1<.5?1:-1,sn=x=>Math.sin(2*Math.PI*x);
+const box=(name,pins)=>W('M110 50h120v120H110z')+L(150,115,name)+W('M230 110H310')+L(312,115,'Vo')+pins.map((t,i)=>W(`M60 ${65+i*30}H110`)+L(4,69+i*30,t)).join('');
+const osc=(top,bot)=>amp741+W('M100 80H150M100 80V30M260 100V30')+E('R',100,30,260,30,top)+bot;
+const astD=()=>osc('R',E('C',100,80,100,180,'C')+G(100,180)+W('M150 120H135V165')+E('R',135,165,260,165,'R1')+W('M260 165V100')+E('R',135,165,135,205,'R2')+G(135,205));
+const ast741=v=>{const b=.5,T=2*v.R*v.C*Math.log(3),tau=v.R*v.C;return{m:`T = ${T.toFixed(2)} ms, f = ${(1000/T).toFixed(0)} Hz`,w:3*T,o:t=>sq(t/T)*11,i:t=>{const h=T/2,x=t%h,c=11-(11+11*b)*Math.exp(-x/tau);return Math.floor(t/h)%2?-c:c}}};
+const ast555=v=>{const hi=.693*(v.Ra+v.R)*v.C,lo=.693*v.R*v.C,T=hi+lo,tau=a=>a*v.C;return{m:`f = ${(1000/T).toFixed(0)} Hz, duty = ${(100*hi/T).toFixed(0)} %`,w:3*T,T,o:t=>t%T<hi?5:0,i:t=>{const x=t%T;return x<hi?5-(5-5/3)*Math.exp(-x/tau(v.Ra+v.R)):10/3*Math.exp(-(x-hi)/tau(v.R))}}};
+const RA=['Ra','Ra (kΩ)',1,20,1,5],d555=()=>box('NE555',['Vcc 8,4','Ra → 7','Rb → 6,2','C → gnd']);
+const phase=(v,need,k)=>{const f=1000/(2*Math.PI*v.R*v.C*k),ok=v.A>=need;return{m:`f = ${f.toFixed(0)} Hz. ${ok?'Oscillations sustained.':'Gain below '+need+': oscillations die out.'}`,w:4000/f,o:t=>10*sn(t*f/1000)*(ok?1:Math.exp(-t*f/1500))}};
+const X={
+6:['Astable Multivibrator (IC 741)','Generate a square wave.','No stable state. T = 2RC ln((1+β)/(1−β)), here β = 0.5.',[R,C],ast741,astD,'Is a trigger needed?','No, it runs by itself.'],
+7:['Multi Tone Bell (IC 741)','Produce two bell tones.','The op-amp oscillates and switching R changes the tone. f = 1/(2RC ln3).',[['R','R tone 1 (kΩ)',1,20,1,5],['R2','R tone 2 (kΩ)',1,20,1,8],C],v=>{const f=r=>1000/(2*r*v.C*Math.log(3));return{m:`Tone 1 = ${f(v.R).toFixed(0)} Hz, tone 2 = ${f(v.R2).toFixed(0)} Hz`,w:10,o:t=>11*sq(t*f(t<5?v.R:v.R2)/1000),f:[f(v.R),f(v.R2)]}},astD,'What sets the tone?','The RC time constant.'],
+8:['Schmitt Trigger (IC 741)','Turn a sine wave into a square wave.','Thresholds are ±βVsat. The gap between them is hysteresis.',[V,['B','β',.05,.8,.05,.3]],v=>{let y=11;const d=[];for(let k=0;k<=1000;k++){const x=v.V*sn(k/500);if(x>v.B*11)y=-11;if(x<-v.B*11)y=11;d[k]=y}return{m:`UTP = +${(v.B*11).toFixed(1)} V, LTP = −${(v.B*11).toFixed(1)} V`,w:2,o:t=>d[Math.round(t*500)],i:t=>v.V*sn(t)}},()=>amp741+L(4,85,'Vin')+W('M45 80H150M150 120H135V165')+E('R',135,165,260,165,'R1')+W('M260 165V100')+E('R',135,165,135,205,'R2')+G(135,205),'Another name?','Regenerative comparator.'],
+9:['RC Phase Shift Oscillator','Generate a sine wave.','Three RC stages give 180°. f = 1/(2πRC√6). Gain must be at least 29.',[R,C,['A','Gain',20,40,1,30]],v=>phase(v,29,Math.sqrt(6)),()=>osc('Rf',W('M150 120H135V140')+G(135,140)+E('C',20,180,90,180,'C')+E('C',90,180,160,180,'C')+E('C',160,180,230,180,'C')+W('M230 180H260V100M20 180V80')+E('R',20,80,100,80,'R1')+E('R',90,180,90,215,'R')+E('R',160,180,160,215,'R')+G(90,215)+G(160,215)),'Phase shift of each stage?','60 degrees.'],
+10:['Wien Bridge Oscillator','Generate a sine wave.','f = 1/(2πRC). Gain must be at least 3.',[R,C,['A','Gain',2,4,.1,3]],v=>phase(v,3,1),()=>amp741+W('M150 80H100V30M260 100V30')+E('R',100,30,260,30,'Rf')+E('R',40,80,100,80,'R1')+W('M40 80v20M150 120H120')+G(40,100)+E('R',120,170,190,170,'R')+E('C',190,170,260,170,'C')+W('M260 170V100M120 120V170M70 120H120M70 120v10M110 120V130')+E('R',70,130,70,200,'R')+E('C',110,130,110,200,'C')+G(70,200)+G(110,200),'Phase shift at resonance?','Zero degrees.'],
+11:['Astable Multivibrator (IC 555)','Generate pulses with a 555 timer.','f = 1.44/((Ra+2Rb)C).',[RA,R,C],ast555,d555,'Trigger pin?','Pin 2.'],
+12:['LED Sequencer (IC 555)','Light LEDs one after another.','The 555 gives clock pulses and a CD4017 counter moves the light.',[RA,R,['C','C (µF)',1,47,1,10]],v=>({...ast555(v),led:1}),()=>box('555+4017',['Vcc','Ra','Rb','C'])+L(245,135,'→ LEDs'),'Job of the 4017?','It is a decade counter.'],
+13:['Double Sided Clipper','Clip both sides of a wave.','Output stays between +(V1+0.7) and −(V2+0.7).',[V,['P','V1 (V)',0,6,.5,3],['N','V2 (V)',0,6,.5,2]],v=>({m:`Limits +${v.P+.7} V and −${v.N+.7} V`,w:2,i:t=>v.V*sn(t),o:t=>Math.max(-v.N-.7,Math.min(v.P+.7,v.V*sn(t)))}),()=>{circuit('two');return $('cir').innerHTML},'Another name?','Two level clipper.'],
+14:['Summer, Differentiator, Integrator, Scale Changer','Perform maths with an op-amp.','Scale changer: Vo = −(Rf/R1)Vi. For the other three, use experiment 4.',[V,['F','Rf (kΩ)',1,50,1,20]],v=>({m:`Scale factor −${v.F/10}`,w:2,i:t=>v.V*sn(t),o:t=>clamp11(-v.F/10*v.V*sn(t))}),()=>amp741+L(4,85,'Vin')+E('R',35,80,120,80,'R1')+W('M120 80H150M120 80V30M260 100V30M150 120H135V165')+G(135,165)+E('R',120,30,260,30,'Rf'),'Rf = R1 gives?','An inverter.'],
+15:['Simulate Monostable (IC 741)','Simulate a one-shot circuit.','T = RC ln((1+0.7/11)/(1−β)).',[R,C,['B','β',.2,.7,.05,.5]],v=>{const T=v.R*v.C*Math.log((1+.7/11)/(1-v.B));return{m:`Pulse width = ${T.toFixed(2)} ms`,w:3*T,o:t=>t>T/2&&t<1.5*T?-11:11}},()=>osc('R',E('C',100,80,100,180,'C')+W('M100 80H60M60 180H100M150 120H20')+E('D',60,80,60,180,'D')+G(80,180)+L(2,142,'Trigger')),'Stable states?','One.'],
+16:['Simulate Astable (IC 555)','Simulate a 555 astable.','f = 1.44/((Ra+2Rb)C).',[RA,R,C],ast555,d555,'Can duty be below 50 % here?','No, not in this basic circuit.']};
+const IC=['I','IC 741'],PS=['S','±12 V'],rs=t=>['R',t],cs=t=>['C',t],div=[rs('R1 (6 → 3)'),rs('R2 (3 → ground)')];
+const BB={6:[IC,rs('R (6 → 2)'),cs('C (2 → ground)'),...div,PS],
+7:[IC,rs('R tone 1'),rs('R tone 2'),cs('C (2 → ground)'),...div,PS],
+8:[IC,...div,PS],
+9:[IC,rs('R1 (input)'),rs('Rf (feedback)'),cs('3 capacitors'),rs('3 resistors'),PS],
+10:[IC,rs('R1 (2 → ground)'),rs('Rf (6 → 2)'),rs('Series R'),cs('Series C'),rs('Parallel R'),cs('Parallel C'),PS]};
+let cur,timer,au,gp=[],gk='I';
+for(const k in P4){
+  const b=document.createElement('button');b.setAttribute('aria-pressed',k===gk);b.innerHTML=pic4(k)+'<br>'+P4[k];
+  b.onclick=()=>{gk=k;for(const o of $('gtray').children)o.setAttribute('aria-pressed',o===b)};$('gtray').append(b);
+}
+function gx(){
+  const e=X[cur],v={};for(const [k] of e[3]){v[k]=+$('g'+k).value;$('g'+k+'v').textContent=v[k]}
+  const r=e[4](v),c=$('gw').getContext('2d'),sp=BB[cur]||[],miss=sp.findIndex((q,n)=>gp[n]!==q[0]);
+  [...$('gbb').children].forEach((b,n)=>b.innerHTML=gp[n]?pic4(gp[n])+'<br>'+P4[gp[n]]:sp[n][1]);
+  if(miss>=0){r.i=r.o=r.f=null}
+  $('gm').textContent=miss>=0?`Put ${P4[sp[miss][0]]} in "${sp[miss][1]}".`:r.m+` · time window ${r.w.toFixed(1)} ms`;
+  c.clearRect(0,0,560,340);c.font='14px sans-serif';c.fillStyle=c.strokeStyle='#8899bb';
+  for(let y=-12;y<=12;y+=6){c.fillText(y+' V',2,175-y*13);c.lineWidth=y?.5:2;c.beginPath();c.moveTo(42,170-y*13);c.lineTo(560,170-y*13);c.stroke()}
+  for(const [fn,col] of [[r.i,'#2563eb'],[r.o,'#ea580c']]){if(!fn)continue;c.strokeStyle=col;c.lineWidth=3;c.beginPath();for(let x=0;x<=500;x++)c[x?'lineTo':'moveTo'](50+x,170-fn(x/500*r.w)*13);c.stroke()}
+  clearInterval(timer);$('led').textContent='';
+  if(r.led){let k=0;const step=()=>{$('led').textContent=[...Array(8)].map((_,i)=>i===k%8?'🔴':'⚫').join('');k++};step();timer=setInterval(step,Math.max(60,r.T))}
+  if(r.f){const b=document.createElement('button');b.textContent='🔔 Ring bell';b.onclick=()=>{au=au||new AudioContext();au.resume();r.f.forEach((f,i)=>{const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+i*.6;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.6)})};$('led').append(b)}
+}
+for(const b of document.querySelectorAll('[data-x]'))b.onclick=()=>{
+  cur=b.dataset.x;const e=X[cur];$('gt').textContent=e[0];$('ga').textContent=e[1];$('gth').textContent=e[2];$('gq').textContent=e[6];$('gans').textContent=e[7];$('gd').innerHTML=e[5]();
+  $('gs').innerHTML=e[3].map(([k,t,a,z,st,d])=>`<label>${t}: <b id="g${k}v"></b><input type="range" id="g${k}" min="${a}" max="${z}" step="${st}" value="${d}"></label>`).join('');
+  if(!done.includes('x'+cur)){done.push('x'+cur);try{localStorage.setItem('done',JSON.stringify(done))}catch(e){}}progress();gp=[];$('gbw').hidden=!BB[cur];$('gbb').innerHTML='';
+  (BB[cur]||[]).forEach((q,n)=>{const x=document.createElement('button');x.onclick=()=>{if(gk==='X')delete gp[n];else gp[n]=gk;gx()};$('gbb').append(x)});
+  show('gx');gx();
+};
+$('gs').oninput=gx;$('back7').onclick=()=>{clearInterval(timer);show('home')};
 </script>
